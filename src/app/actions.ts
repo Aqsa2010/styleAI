@@ -2,7 +2,7 @@
 "use server";
 
 import { removeBackgroundFromClothing } from "@/ai/flows/ai-remove-background-from-clothing";
-import { applyVirtualStyling, type ApplyVirtualStylingInput } from "@/ai/ai-virtual-styling";
+import { recommendOutfit, type OutfitRecommendationInput } from "@/ai/ai-occasion-based-outfit-recommendation";
 
 export async function handleBackgroundRemoval(clothingPhotoDataUri: string) {
   try {
@@ -14,9 +14,9 @@ export async function handleBackgroundRemoval(clothingPhotoDataUri: string) {
   }
 }
 
-export async function handleVirtualStyling(input: ApplyVirtualStylingInput) {
+export async function handleVirtualStyling(input: OutfitRecommendationInput) {
     try {
-        const result = await applyVirtualStyling(input);
+        const result = await recommendOutfit(input);
         return { success: true, data: result };
     } catch (error) {
         console.error("Virtual styling failed:", error);

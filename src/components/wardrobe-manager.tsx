@@ -11,7 +11,7 @@ import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { handleVirtualStyling } from "@/app/actions";
-import type { ApplyVirtualStylingOutput } from "@/ai/ai-virtual-styling";
+import type { OutfitRecommendationOutput } from "@/ai/ai-occasion-based-outfit-recommendation";
 import { StyledOutput } from "./styled-output";
 import { Loader2 } from "lucide-react";
 import { useAppState } from "@/context/AppStateContext";
@@ -21,7 +21,7 @@ import { Textarea } from "./ui/textarea";
 type ClothingItem = {
   id: string;
   file: File;
-  dataUri: string | null;
+  dataUri: string;
 };
 
 type Category = {
@@ -59,9 +59,9 @@ export function WardrobeManager() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isUploading, startUploading] = useTransition();
   const [isStyling, setIsStyling] = useState(false);
-  const [styledResult, setStyledResult] = useState<ApplyVirtualStylingOutput | null>(null);
+  const [styledResult, setStyledResult] = useState<OutfitRecommendationOutput | null>(null);
   const [occasion, setOccasion] = useState("");
-  const [clothingPreferences, setClothingPreferences] = useState("");
+  const [userDescription, setUserDescription] = useState("");
 
   const { appState, setAppState } = useAppState();
   const router = useRouter();
@@ -111,7 +111,7 @@ export function WardrobeManager() {
   };
 
   const handleGetReady = async () => {
-    if (!appState.fullBodyPhotoDataUri || !appState.handPhotoDataUri) {
+    if (!appState.fullBodyPhotoDataUri) {
         toast({
             variant: "destructive",
             title: "Missing Photos",
@@ -128,16 +128,38 @@ export function WardrobeManager() {
         });
         return;
     }
+    
+    const wardrobeHasItems = categories.some(cat => cat.items.length > 0);
+    if (!wardrobeHasItems) {
+        toast({
+            variant: "destructive",
+            title: "Empty Wardrobe",
+            description: "Please upload some clothing items before we can style you.",
+        });
+        return;
+    }
 
     setIsStyling(true);
     setStyledResult(null);
 
+    const getItemsForCategory = (name: string) => categories.find(c => c.name === name)?.items.map(i => i.dataUri) || [];
+
     try {
         const result = await handleVirtualStyling({
-            fullBodyPhotoDataUri: appState.fullBodyPhotoDataUri,
-            handPhotoDataUri: appState.handPhotoDataUri,
+            userPhoto: appState.fullBodyPhotoDataUri,
             occasion: occasion,
-            clothingPreferences: clothingPreferences,
+            userDescription: userDescription,
+            tops: getItemsForCategory("Tops"),
+            bottoms: getItemsForCategory("Bottoms"),
+            dresses: getItemsForCategory("Dresses"),
+            ethnicWear: getItemsForCategory("Ethnic Wear"),
+            partyWear: getItemsForCategory("Party Wear"),
+            casual: getItemsForCategory("Casual"),
+            formal: getItemsForCategory("Formal"),
+            winter: getItemsForCategory("Winter"),
+            footwear: getItemsForCategory("Footwear"),
+            accessories: getItemsForCategory("Accessories"),
+            hijab: getItemsForCategory("Hijab"),
         });
 
         if (result.success && result.data) {
@@ -152,8 +174,8 @@ export function WardrobeManager() {
     } catch (error) {
         let errorMessage = "Could not generate your look. Please try again.";
         if (error instanceof Error) {
-            if (error.message.includes("429 Too Many Requests")) {
-                errorMessage = "You've exceeded the request limit for now. Please wait a moment and try again.";
+            if (error.message.includes("429")) { // Check for rate limit error
+                errorMessage = "You've made too many requests recently. Please wait a moment and try again.";
             } else {
                 errorMessage = error.message;
             }
@@ -181,8 +203,8 @@ export function WardrobeManager() {
     return (
         <div className="flex flex-col items-center justify-center text-center p-8 space-y-4">
             <Wand2 className="w-16 h-16 text-primary animate-pulse" />
-            <h2 className="text-2xl font-bold font-headline">Creating your look...</h2>
-            <p className="text-muted-foreground">Our AI is picking the best combination and applying virtual makeup.</p>
+            <h2 className="text-2xl font-bold font-headline">Finding the perfect look...</h2>
+            <p className="text-muted-foreground">Our AI is mixing and matching your wardrobe and applying virtual makeup.</p>
             <Loader2 className="h-8 w-8 animate-spin text-primary" />
         </div>
     );
@@ -196,7 +218,7 @@ export function WardrobeManager() {
               onTryAnother={() => {
                 setStyledResult(null);
                 setOccasion("");
-                setClothingPreferences("");
+                setUserDescription("");
               }}
           />
       );
@@ -251,9 +273,9 @@ export function WardrobeManager() {
             disabled={isUploading || isStyling}
           />
         <Textarea
-            placeholder="Any clothing preferences? (e.g., 'a blue dress', 'casual jeans and t-shirt')"
-            value={clothingPreferences}
-            onChange={(e) => setClothingPreferences(e.target.value)}
+            placeholder="Any style preferences? (e.g., 'elegant and classy', 'boho chic')"
+            value={userDescription}
+            onChange={(e) => setUserDescription(e.target.value)}
             className="text-center sm:text-left text-base max-w-xs"
             disabled={isUploading || isStyling}
           />
