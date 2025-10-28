@@ -10,8 +10,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
+import { useAppState } from "@/context/AppStateContext";
 
 export function SetupForm() {
+  const { setAppState } = useAppState();
   const [fullBodyFile, setFullBodyFile] = useState<File | null>(null);
   const [handFile, setHandFile] = useState<File | null>(null);
   const [fullBodyPreview, setFullBodyPreview] = useState<string | null>(null);
@@ -29,11 +31,11 @@ export function SetupForm() {
   ) => {
     const file = e.target.files?.[0];
     if (file) {
-      if (file.size > 1 * 1024 * 1024 * 1024) { // 1GB limit
+      if (file.size > 15 * 1024 * 1024) { // 15MB limit
         toast({
           variant: "destructive",
           title: "Image too large",
-          description: "Please upload an image smaller than 1GB.",
+          description: "Please upload an image smaller than 15MB.",
         });
         e.target.value = ''; // Clear the input
         return;
@@ -75,10 +77,11 @@ export function SetupForm() {
       const fullBodyDataUri = await fileToDataUri(fullBodyFile);
       const handDataUri = await fileToDataUri(handFile);
       
-      // Store in sessionStorage to be accessed on the home page
-      sessionStorage.setItem("fullBodyPhotoDataUri", fullBodyDataUri);
-      sessionStorage.setItem("handPhotoDataUri", handDataUri);
-      sessionStorage.setItem("occasion", occasion);
+      setAppState({
+        fullBodyPhotoDataUri: fullBodyDataUri,
+        handPhotoDataUri: handDataUri,
+        occasion: occasion,
+      });
       
       router.push("/home");
 

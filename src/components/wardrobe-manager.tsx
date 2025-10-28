@@ -13,6 +13,8 @@ import { handleVirtualStyling } from "@/app/actions";
 import type { ApplyVirtualStylingOutput } from "@/ai/ai-virtual-styling";
 import { StyledOutput } from "./styled-output";
 import { Loader2 } from "lucide-react";
+import { useAppState } from "@/context/AppStateContext";
+import { useRouter } from "next/navigation";
 
 type ClothingItem = {
   id: string;
@@ -57,17 +59,17 @@ export function WardrobeManager() {
   const [isStyling, setIsStyling] = useState(false);
   const [styledResult, setStyledResult] = useState<ApplyVirtualStylingOutput | null>(null);
 
-  const [occasion, setOccasion] = useState("");
-  const [fullBodyPhotoDataUri, setFullBodyPhotoDataUri] = useState<string | null>(null);
-  const [handPhotoDataUri, setHandPhotoDataUri] = useState<string | null>(null);
+  const { appState, setAppState } = useAppState();
+  const router = useRouter();
 
   const { toast } = useToast();
 
   useEffect(() => {
-    setOccasion(sessionStorage.getItem("occasion") || "");
-    setFullBodyPhotoDataUri(sessionStorage.getItem("fullBodyPhotoDataUri"));
-    setHandPhotoDataUri(sessionStorage.getItem("handPhotoDataUri"));
-  }, []);
+    if (!appState.fullBodyPhotoDataUri || !appState.handPhotoDataUri || !appState.occasion) {
+        // If setup info is missing, redirect to setup page
+        router.replace('/setup');
+    }
+  }, [appState, router]);
 
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -105,12 +107,13 @@ export function WardrobeManager() {
   };
 
   const handleGetReady = async () => {
-    if (!fullBodyPhotoDataUri || !handPhotoDataUri) {
+    if (!appState.fullBodyPhotoDataUri || !appState.handPhotoDataUri) {
         toast({
             variant: "destructive",
             title: "Missing Photos",
             description: "Please go back to setup and upload your photos.",
         });
+        router.push('/setup');
         return;
     }
 
@@ -119,17 +122,19 @@ export function WardrobeManager() {
 
     try {
         const result = await handleVirtualStyling({
-            fullBodyPhotoDataUri: fullBodyPhotoDataUri,
-            handPhotoDataUri: handPhotoDataUri,
-            occasion: occasion,
+            fullBodyPhotoDataUri: appState.fullBodyPhotoDataUri,
+            handPhotoDataUri: appState.handPhotoDataUri,
+            occasion: appState.occasion,
         });
 
         if (result.success && result.data) {
             setStyledResult(result.data);
-            // Clear photos from session storage after use
-            sessionStorage.removeItem("fullBodyPhotoDataUri");
-            sessionStorage.removeItem("handPhotoDataUri");
-            sessionStorage.removeItem("occasion");
+            // Clear photos from app state after use
+            setAppState({
+                fullBodyPhotoDataUri: null,
+                handPhotoDataUri: null,
+                occasion: ''
+            });
         } else {
             throw new Error(result.error || "Failed to generate style.");
         }
@@ -144,6 +149,14 @@ export function WardrobeManager() {
         setIsStyling(false);
     }
   };
+  
+  if (!appState.fullBodyPhotoDataUri) {
+    return (
+        <div className="flex h-screen w-full items-center justify-center bg-background">
+          <Loader2 className="h-12 w-12 animate-spin text-primary" />
+        </div>
+      );
+  }
 
   if (isStyling) {
     return (
@@ -159,9 +172,12 @@ export function WardrobeManager() {
   if (styledResult) {
       return (
           <StyledOutput 
-              occasion={occasion}
+              occasion={appState.occasion}
               result={styledResult}
-              onTryAnother={() => setStyledResult(null)}
+              onTryAnother={() => {
+                setStyledResult(null);
+                router.push('/setup');
+              }}
           />
       );
   }

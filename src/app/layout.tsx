@@ -1,9 +1,11 @@
+
 import type { Metadata } from 'next';
 import { Poppins } from 'next/font/google';
 import './globals.css';
 import { cn } from '@/lib/utils';
 import { Toaster } from "@/components/ui/toaster"
 import { FirebaseClientProvider } from '@/firebase';
+import { AppStateProvider } from '@/context/AppStateContext';
 
 const poppins = Poppins({
   subsets: ['latin'],
@@ -31,9 +33,11 @@ export default function RootLayout({
         <script src="https://cdn.jsdelivr.net/npm/iconify-icon@2.1.0/dist/iconify-icon.min.js"></script>
       </head>
       <body className={cn('font-body antialiased', poppins.variable)}>
-        <FirebaseClientProvider>
-          {children}
-        </FirebaseClientProvider>
+        <AppStateProvider>
+          <FirebaseClientProvider>
+            {children}
+          </FirebaseClientProvider>
+        </AppStateProvider>
         <Toaster />
       </body>
     </html>
