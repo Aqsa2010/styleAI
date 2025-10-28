@@ -3,7 +3,6 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import { handleBackgroundRemoval } from "@/app/actions";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AlertTriangle, Sparkles } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
@@ -23,48 +22,37 @@ const fileToDataUri = (file: File): Promise<string> => {
 
 export function ClothingItemCard({ file }: ClothingItemCardProps) {
   const [status, setStatus] = useState<"loading" | "success" | "error">("loading");
-  const [processedImageUrl, setProcessedImageUrl] = useState<string | null>(null);
-  const [originalImageUrl, setOriginalImageUrl] = useState<string | null>(null);
+  const [imageUrl, setImageUrl] = useState<string | null>(null);
   const { toast } = useToast();
 
   useEffect(() => {
     let isMounted = true;
 
-    const processImage = async () => {
+    const loadImage = async () => {
       try {
         const dataUri = await fileToDataUri(file);
         if (!isMounted) return;
-        setOriginalImageUrl(dataUri);
-
-        const result = await handleBackgroundRemoval(dataUri);
-        if (!isMounted) return;
-        
-        if (result.success && result.data?.clothingPhotoWithoutBackgroundDataUri) {
-          setProcessedImageUrl(result.data.clothingPhotoWithoutBackgroundDataUri);
-          setStatus("success");
-        } else {
-          throw new Error(result.error || "AI processing failed.");
-        }
+        setImageUrl(dataUri);
+        setStatus("success");
       } catch (err) {
         if (!isMounted) return;
         setStatus("error");
         const errorMessage = err instanceof Error ? err.message : "An unknown error occurred";
-        console.error("Error processing image:", errorMessage);
+        console.error("Error loading image:", errorMessage);
         toast({
           variant: "destructive",
-          title: "Processing Error",
-          description: `Could not remove background for ${file.name}. Please try another image.`,
+          title: "Loading Error",
+          description: `Could not load image ${file.name}.`,
         });
       }
     };
 
-    processImage();
+    loadImage();
 
     return () => {
       isMounted = false;
       // Clean up object URLs if they were used
-      if (originalImageUrl) URL.revokeObjectURL(originalImageUrl);
-      if (processedImageUrl) URL.revokeObjectURL(processedImageUrl);
+      if (imageUrl) URL.revokeObjectURL(imageUrl);
     };
   }, [file, toast]);
 
@@ -82,12 +70,12 @@ export function ClothingItemCard({ file }: ClothingItemCardProps) {
   if (status === "error") {
     return (
       <div className="aspect-square relative group overflow-hidden rounded-lg shadow-sm border-2 border-destructive">
-        {originalImageUrl && (
-            <Image src={originalImageUrl} alt={file.name} fill className="object-contain" />
+        {imageUrl && (
+            <Image src={imageUrl} alt={file.name} fill className="object-contain" />
         )}
          <div className="absolute inset-0 bg-destructive/80 flex flex-col items-center justify-center p-2 text-center">
             <AlertTriangle className="w-8 h-8 text-destructive-foreground mb-2" />
-            <p className="text-xs font-semibold text-destructive-foreground">Processing Failed</p>
+            <p className="text-xs font-semibold text-destructive-foreground">Loading Failed</p>
         </div>
       </div>
     );
@@ -95,10 +83,8 @@ export function ClothingItemCard({ file }: ClothingItemCardProps) {
 
   return (
     <div className="aspect-square relative group overflow-hidden rounded-lg shadow-lg bg-white">
-      {processedImageUrl ? (
-        <Image src={processedImageUrl} alt={`Processed ${file.name}`} fill className="object-contain p-2" />
-      ) : originalImageUrl ? (
-         <Image src={originalImageUrl} alt={`Original ${file.name}`} fill className="object-contain p-2" />
+      {imageUrl ? (
+        <Image src={imageUrl} alt={`Image of ${file.name}`} fill className="object-contain p-2" />
       ) : null}
        <div className="absolute top-2 right-2 bg-primary/80 text-primary-foreground rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity">
         <Sparkles className="w-4 h-4" />
