@@ -60,18 +60,16 @@ const recommendOutfitFlow = ai.defineFlow(
 Analyze the user's photo to understand their body type and skin tone. Consider the occasion they need an outfit for and their personal style preferences.
 
 - **User Photo for Analysis**: A photo of the user is provided to analyze their features.
-- **Occasion**: {{{occasion}}}
-- **User's Stated Style**: {{{userDescription}}}
+- **Occasion**: ${input.occasion}
+- **User's Stated Style**: ${input.userDescription}
 
 Here is the user's entire wardrobe, categorized. You MUST choose items by using the exact 'Available Item ID' provided. Do not invent items or IDs.
-{{#each wardrobeByCategory}}
+${Object.entries(wardrobeByCategory).map(([category, items]) => `
 ---
-**Category: {{@key}}**
-  {{#each this}}
-  - Available Item ID: {{id}}
-  {{/each}}
+**Category: ${category}**
+${items.map(item => `  - Available Item ID: ${item.id}`).join('\n')}
 ---
-{{/each}}
+`).join('')}
 
 
 **Your Task:**
@@ -87,10 +85,6 @@ Return your response in the specified JSON format. It is CRITICAL that the 'id' 
     const llmResponse = await ai.generate({
       prompt,
       model: 'googleai/gemini-2.5-flash',
-      input: {
-          ...input,
-          wardrobeByCategory: wardrobeByCategory // Pass the categorized wardrobe to the prompt
-      },
       output: {
         schema: AiInternalOutputSchema, // Expect IDs back from the AI
       },
