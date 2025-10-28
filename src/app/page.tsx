@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect } from 'react';
@@ -12,14 +13,8 @@ export default function RootPage() {
   useEffect(() => {
     if (!isUserLoading) {
       if (user) {
-        // If user is logged in, check for setup data
-        const occasion = sessionStorage.getItem("occasion");
-        const fullBody = sessionStorage.getItem("fullBodyPhotoDataUri");
-        if(occasion && fullBody){
-          router.replace('/home');
-        } else {
-          router.replace('/setup');
-        }
+        // Always go to setup page first after login
+        router.replace('/setup');
       } else {
         router.replace('/login');
       }
