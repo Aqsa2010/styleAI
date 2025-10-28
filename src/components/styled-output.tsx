@@ -62,26 +62,38 @@ export function StyledOutput({ occasion, onTryAnother, result }: StyledOutputPro
     };
 
     const handleShare = async () => {
-        if (navigator.share) {
+        const shareData = {
+            title: `My StyleAI Look for: ${occasion}`,
+            text: `Check out this outfit I styled with StyleAI for a ${occasion}! \n\nStylist notes: ${result.recommendationReasoning}`,
+        };
+
+        if (navigator.share && navigator.canShare(shareData)) {
             try {
-                await navigator.share({
-                    title: `My StyleAI Look for: ${occasion}`,
-                    text: `Check out this outfit I styled with StyleAI for a ${occasion}! \n\nStylist notes: ${result.recommendationReasoning}`,
-                });
+                await navigator.share(shareData);
             } catch (error) {
-                console.error("Error sharing:", error);
+                // If sharing fails (e.g., user cancels), fall back to clipboard
+                console.error("Sharing failed, falling back to clipboard:", error);
+                await navigator.clipboard.writeText(shareData.text);
                 toast({
-                    variant: "destructive",
-                    title: "Sharing Failed",
-                    description: "Could not share the look at this time.",
+                    title: "Copied to Clipboard",
+                    description: "Sharing was canceled. The style notes have been copied to your clipboard!",
                 });
             }
         } else {
-            toast({
-                variant: "destructive",
-                title: "Not Supported",
-                description: "Your browser does not support the Web Share API.",
-            });
+             try {
+                await navigator.clipboard.writeText(shareData.text);
+                toast({
+                    title: "Copied to Clipboard",
+                    description: "You can now paste to share your style notes.",
+                });
+            } catch (error) {
+                console.error("Failed to copy to clipboard:", error);
+                 toast({
+                    variant: "destructive",
+                    title: "Sharing Failed",
+                    description: "Could not share or copy the look at this time.",
+                });
+            }
         }
     };
     
