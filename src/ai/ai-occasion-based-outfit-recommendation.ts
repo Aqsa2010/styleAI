@@ -69,7 +69,7 @@ Return your response in the specified JSON format. Ensure you return the data UR
       },
     });
 
-    const output = llmResponse.output();
+    const output = llmResponse.output;
     if (!output) {
         throw new Error("The AI model failed to return a valid outfit recommendation.");
     }
