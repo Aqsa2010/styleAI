@@ -46,7 +46,6 @@ export async function applyVirtualStyling(input: ApplyVirtualStylingInput): Prom
   return applyVirtualStylingFlow(input);
 }
 
-
 const applyVirtualStylingFlow = ai.defineFlow(
   {
     name: 'applyVirtualStylingFlow',
@@ -54,31 +53,34 @@ const applyVirtualStylingFlow = ai.defineFlow(
     outputSchema: ApplyVirtualStylingOutputSchema,
   },
   async input => {
-    
-    const hairstyleSuggestionPrompt = `Suggest a hairstyle based on the overall look and user's preferences for the occasion: ${input.occasion}. Hairstyle Preferences: ${input.hairstylePreferences || 'none'}`;
-    
-    const [styleResponse, hairstyleResponse] = await Promise.all([
-        ai.generate({
-            prompt: [
-              {media: {url: input.fullBodyPhotoDataUri}},
-              {text: `Apply virtual makeup to the face based on the occasion: ${input.occasion}, and the following preferences: ${input.makeupPreferences || 'natural look'}. Also, add appropriate accessories. Make sure to keep the original person and clothing, but enhance them with makeup and accessories.`},
-            ],
-            model: 'googleai/gemini-2.5-flash-image-preview',
-            config: {
-                responseModalities: ['TEXT', 'IMAGE'],
-            },
-        }),
-        ai.generate({
-            prompt: hairstyleSuggestionPrompt,
-            model: 'googleai/gemini-2.5-flash',
-        })
-    ]);
-    
-    const styledPhotoDataUri = styleResponse.output?.media?.url ?? '';
+    const styleResponse = await ai.generate({
+      prompt: [
+        {media: {url: input.fullBodyPhotoDataUri}},
+        {
+          text: `Apply virtual makeup to the face based on the occasion: ${input.occasion}, and the following preferences: ${input.makeupPreferences || 'natural look'}. Also, add appropriate accessories. Make sure to keep the original person and clothing, but enhance them with makeup and accessories.`,
+        },
+      ],
+      model: 'googleai/gemini-2.5-flash-image-preview',
+      config: {
+        responseModalities: ['IMAGE'],
+      },
+    });
+
+    const styledPhotoDataUri = styleResponse.output?.media?.url;
 
     if (!styledPhotoDataUri) {
       throw new Error('Could not generate styled image.');
     }
+
+    const hairstyleSuggestionPrompt = `Suggest a hairstyle based on the overall look in the image and user's preferences for the occasion: ${input.occasion}. Hairstyle Preferences: ${input.hairstylePreferences || 'none'}`;
+    
+    const hairstyleResponse = await ai.generate({
+        prompt: [
+            {media: {url: styledPhotoDataUri}},
+            {text: hairstyleSuggestionPrompt}
+        ],
+        model: 'googleai/gemini-2.5-flash',
+    });
 
     const suggestedHairstyle = hairstyleResponse.text ?? 'Elegant Updo';
 
