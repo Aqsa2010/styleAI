@@ -45,6 +45,16 @@ const recommendOutfitFlow = ai.defineFlow(
         id: `item_${index}` // Assign a simple, unique ID
     }));
 
+    // Group items by category to pass to the prompt
+    const wardrobeByCategory = wardrobeWithIds.reduce((acc, item) => {
+        if (!acc[item.category]) {
+            acc[item.category] = [];
+        }
+        acc[item.category].push(item);
+        return acc;
+    }, {} as Record<string, typeof wardrobeWithIds>);
+
+
     const prompt = `You are an expert fashion stylist. Your task is to create the perfect outfit from the user's wardrobe for a specific occasion.
 
 Analyze the user's photo to understand their body type and skin tone. Consider the occasion they need an outfit for and their personal style preferences.
@@ -53,27 +63,31 @@ Analyze the user's photo to understand their body type and skin tone. Consider t
 - **Occasion**: {{{occasion}}}
 - **User's Stated Style**: {{{userDescription}}}
 
-Here is the user's entire wardrobe, categorized. Each item has a unique ID.
-{{#each wardrobe}}
-- **Item from {{category}}**: ID: {{id}}
+Here is the user's entire wardrobe, categorized. You MUST choose items from the IDs listed under each category. Do not invent items or IDs.
+{{#each wardrobeByCategory}}
+- **Category: {{@key}}**
+  {{#each this}}
+  - Available Item ID: {{id}}
+  {{/each}}
 {{/each}}
+
 
 **Your Task:**
 
-1.  **Select Clothing Items**: Choose a combination of items from the wardrobe to create a complete outfit. This should be one top and one bottom, OR a single dress/ethnic wear item.
+1.  **Select Clothing Items**: Choose a combination of items from the wardrobe to create a complete outfit. This should be one top and one bottom, OR a single dress/ethnic wear item. You MUST return the exact ID of the item from the lists above.
 2.  **Provide Reasoning**: Write a detailed explanation for your choices. Justify why the selected items are a good fit for the user's body type, skin tone, the occasion, and their style.
 3.  **Suggest Accessories**: Recommend specific types of accessories (e.g., "gold hoop earrings," "a thin leather belt") that would complement the outfit.
 4.  **Suggest Footwear**: Recommend a type of footwear (e.g., "black ankle boots," "strappy sandals").
 5.  **Suggest Makeup**: Describe a makeup look that would be appropriate for the occasion and the outfit (e.g., "a natural look with a bold red lip," "smoky eyes and nude lipstick").
 
-Return your response in the specified JSON format. It is CRITICAL that you return the EXACT ID of the clothing items you chose in the 'chosenItems' array. Do NOT return the dataUri.`;
+Return your response in the specified JSON format. It is CRITICAL that you return the EXACT ID of the clothing items you chose in the 'chosenItems' array.`;
 
     const llmResponse = await ai.generate({
       prompt,
       model: 'googleai/gemini-2.5-flash',
       input: {
           ...input,
-          wardrobe: wardrobeWithIds // Send the AI the wardrobe with simple IDs
+          wardrobeByCategory: wardrobeByCategory // Pass the categorized wardrobe to the prompt
       },
       output: {
         schema: AiInternalOutputSchema, // Expect IDs back from the AI
@@ -89,7 +103,8 @@ Return your response in the specified JSON format. It is CRITICAL that you retur
     const finalChosenItems = aiOutput.chosenItems.map(chosenItem => {
         const originalItem = wardrobeWithIds.find(item => item.id === chosenItem.id);
         if (!originalItem) {
-            throw new Error(`AI recommended an item with ID '${chosenItem.id}' which does not exist in the wardrobe.`);
+            // This should be less likely now with the improved prompt, but it's good to keep for robustness.
+            throw new Error(`AI recommended an item with ID '${chosenItem.id}' which does not exist in the wardrobe. The AI may have hallucinated an item.`);
         }
         return {
             category: chosenItem.category,
