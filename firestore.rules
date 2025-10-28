@@ -1,88 +1,110 @@
 /**
- * @fileoverview Firestore Security Rules for the application.
- *
- * Core Philosophy:
- * This ruleset enforces a strict user-ownership model. Each user has a dedicated
- * data tree rooted at `/users/{userId}`. Only the authenticated user can read
- * and write their own data.
- *
- * Data Structure:
- * - `/users/{userId}`: Stores user account information.
- * - `/users/{userId}/wardrobeItems/{wardrobeItemId}`: Stores wardrobe items
- *   belonging to the user.
- *
- * Key Security Decisions:
- * - Users can only access their own data.
- * - Data access is controlled by path-based ownership, with additional
- *   validation to ensure internal consistency.
- * - List operations on user-scoped subcollections are allowed for the owner.
- *
- * Denormalization for Authorization:
- * - Wardrobe items are designed to optionally include a denormalized `userId`
- *   field within the document itself. This allows for rules that do not rely
- *   on the path, increasing flexibility if the data is ever moved or copied.
+ * @description This ruleset enforces a strict user-ownership model, allowing users to read and write data only to their own data trees. Data shape validation is relaxed for prototyping.
+ * @dataStructure All data is nested under /users/{userId}, ensuring clear ownership. Wardrobe items and saved looks are stored as subcollections under each user.
+ * @keySecurityDecisions
+ *   - User listing is disallowed.
+ *   - Each user owns their data, based on the `userId` in the path.
+ *   - Authorization is based on the authenticated user's UID matching the `userId` in the document path.
+ *   - Denormalization is used for authorization to avoid expensive `get()` calls.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Manages user account data. Only the authenticated user can
-     *   read or write their own account information.
+     * @description Enforces access control for user account documents.
      * @path /users/{userId}
-     * @allow (create) - Authenticated user with ID matching the {userId} path
-     *   parameter.
-     * @allow (get, update, delete) - Authenticated user with ID matching the
-     *   {userId} path parameter.
-     * @deny (create) - Authenticated user with ID not matching the {userId}
-     *   path parameter.
-     * @deny (get, update, delete) - Authenticated user with ID not matching
-     *   the {userId} path parameter.
-     * @principle Enforces document ownership based on the path.
+     * @allow (create) - A user can create their own account if the userId matches their auth UID.
+     * @allow (get, list, update, delete) - A user can only access their own account data, no one else's.
+     * @deny (create) - A user cannot create an account with a userId that does not match their auth UID.
+     * @principle Enforces document ownership for writes and restricts access to a user's own data tree.
      */
     match /users/{userId} {
-      // isOwner() checks that request.auth.uid == userId
-      allow get: if isOwner(userId);
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
+
+      //Users can read their own profile
+      allow get: if isSignedIn() && isOwner(userId);
+      //No listing of all users
       allow list: if false;
-      allow create: if isSignedIn() && isSelfCreation(userId) && request.resource.data.id == userId;
-      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
-      allow delete: if isExistingOwner(userId);
+
+      //New user account can only be created by themselves
+      allow create: if isSignedIn() && isOwner(userId) && request.resource.data.id == userId;
+
+      //Can only update own profile
+      allow update: if isSignedIn() && isOwner(userId) && request.resource.data.id == resource.data.id;
+
+      //Can only delete own profile
+      allow delete: if isSignedIn() && isOwner(userId) && resource != null;
     }
 
     /**
-     * @description Manages wardrobe items for a specific user. Only the owner
-     *   of the user account can create, read, update, or delete their wardrobe
-     *   items.
+     * @description Enforces access control for wardrobe items stored under each user's document.
      * @path /users/{userId}/wardrobeItems/{wardrobeItemId}
-     * @allow (create, get, update, delete, list) - Authenticated user with ID
-     *   matching the {userId} path parameter.
-     * @deny (create, get, update, delete, list) - Authenticated user with ID
-     *   not matching the {userId} path parameter.
-     * @principle Enforces document ownership for wardrobe items.
+     * @allow (create) - A user can create a wardrobe item under their own user ID.
+     * @allow (get, list, update, delete) - A user can only access wardrobe items under their own user ID.
+     * @deny (create) - A user cannot create a wardrobe item under another user's ID.
+     * @principle Enforces document ownership for writes and restricts access to a user's own data tree.
      */
     match /users/{userId}/wardrobeItems/{wardrobeItemId} {
-      allow get: if isOwner(userId);
-      allow list: if isOwner(userId);
-      allow create: if isSignedIn() && isOwner(userId);
-      allow update: if isExistingOwner(userId);
-      allow delete: if isExistingOwner(userId);
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
+
+      //Users can read their own wardrobe items
+      allow get: if isSignedIn() && isOwner(userId);
+      //Users can list their own wardrobe items
+      allow list: if isSignedIn() && isOwner(userId);
+
+      //Users can create wardrobe items for themselves
+      allow create: if isSignedIn() && isOwner(userId) && request.resource.data.userId == userId;
+
+      //Users can update their own wardrobe items
+      allow update: if isSignedIn() && isOwner(userId) && resource != null && request.resource.data.userId == resource.data.userId;
+
+      //Users can delete their own wardrobe items
+      allow delete: if isSignedIn() && isOwner(userId) && resource != null;
     }
 
-    // Helper functions
-    function isSignedIn() {
-      return request.auth != null;
-    }
+     /**
+      * @description Enforces access control for saved looks stored under each user's document.
+      * @path /users/{userId}/savedLooks/{savedLookId}
+      * @allow (create) - A user can create a saved look under their own user ID.
+      * @allow (get, list, update, delete) - A user can only access saved looks under their own user ID.
+      * @deny (create) - A user cannot create a saved look under another user's ID.
+      * @principle Enforces document ownership for writes and restricts access to a user's own data tree.
+      */
+    match /users/{userId}/savedLooks/{savedLookId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
 
-    function isOwner(userId) {
-      return request.auth.uid == userId;
-    }
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
 
-    function isExistingOwner(userId) {
-      return isOwner(userId) && resource != null;
-    }
+      //Users can read their own savedLooks
+      allow get: if isSignedIn() && isOwner(userId);
+      //Users can list their own savedLooks
+      allow list: if isSignedIn() && isOwner(userId);
 
-    function isSelfCreation(userId) {
-      return request.auth.uid == userId;
+      //Users can create savedLooks for themselves
+      allow create: if isSignedIn() && isOwner(userId) && request.resource.data.userId == userId;
+
+      //Users can update their own savedLooks
+      allow update: if isSignedIn() && isOwner(userId) && resource != null && request.resource.data.userId == resource.data.userId;
+
+      //Users can delete their own savedLooks
+      allow delete: if isSignedIn() && isOwner(userId) && resource != null;
     }
   }
 }
