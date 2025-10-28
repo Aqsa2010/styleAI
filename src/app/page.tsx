@@ -12,8 +12,17 @@ export default function RootPage() {
 
   useEffect(() => {
     if (!isUserLoading) {
+      // Check if user info is stored in session storage from the setup page
+      const hasSetupInfo = sessionStorage.getItem("fullBodyPhotoDataUri") &&
+                             sessionStorage.getItem("handPhotoDataUri") &&
+                             sessionStorage.getItem("occasion");
+
       if (user) {
-        router.replace('/setup');
+        if (hasSetupInfo) {
+          router.replace('/home');
+        } else {
+          router.replace('/setup');
+        }
       } else {
         router.replace('/login');
       }

@@ -21,8 +21,9 @@ export default function LoginPage() {
   const { toast } = useToast();
 
   useEffect(() => {
+    // If the user is already logged in, redirect them from the login page.
     if (!isUserLoading && user) {
-      router.replace('/home');
+      router.replace('/'); // Redirect to the root, which will handle routing to /setup or /home
     }
   }, [user, isUserLoading, router]);
 
@@ -52,8 +53,6 @@ export default function LoginPage() {
     } finally {
       // In a non-blocking flow, we might not want to set submitting to false immediately
       // but let the user state change handle UI updates.
-      // For this simple form, we can reset it.
-      // setIsSubmitting(false);
     }
   };
 
