@@ -145,7 +145,7 @@ export function SetupForm() {
           />
           <Button size="lg" onClick={handleContinue} disabled={isNavigating || !occasion || !fullBodyFile || !handFile} className="h-12 text-lg">
             <Wand2 className="mr-2 h-5 w-5" />
-            {isNavigating ? "Proceeding..." : "Get Ready with AI"}
+            {isNavigating ? "Proceeding..." : "Let's Get Ready"}
           </Button>
         </div>
     </div>
