@@ -150,11 +150,19 @@ export function WardrobeManager() {
             throw new Error(result.error || "Failed to generate style.");
         }
     } catch (error) {
-        console.error("Virtual styling failed:", error);
+        let errorMessage = "Could not generate your look. Please try again.";
+        if (error instanceof Error) {
+            if (error.message.includes("429 Too Many Requests")) {
+                errorMessage = "You've exceeded the request limit for now. Please wait a moment and try again.";
+            } else {
+                errorMessage = error.message;
+            }
+        }
+        
         toast({
             variant: "destructive",
             title: "Styling Failed",
-            description: (error instanceof Error) ? error.message : "Could not generate your look. Please try again.",
+            description: errorMessage,
         });
     } finally {
         setIsStyling(false);
