@@ -62,10 +62,6 @@ const applyVirtualStylingFlow = ai.defineFlow(
         },
       ],
       model: 'googleai/gemini-2.5-flash-image-preview',
-      config: {
-        // IMPORTANT: Both IMAGE and TEXT are needed for image editing with text prompts.
-        responseModalities: ['IMAGE', 'TEXT'],
-      },
     });
 
     const styledPhotoDataUri = styleResponse.output?.media?.url;
