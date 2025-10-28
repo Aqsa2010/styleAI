@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -61,6 +62,9 @@ export function ClothingItemCard({ file }: ClothingItemCardProps) {
 
     return () => {
       isMounted = false;
+      // Clean up object URLs if they were used
+      if (originalImageUrl) URL.revokeObjectURL(originalImageUrl);
+      if (processedImageUrl) URL.revokeObjectURL(processedImageUrl);
     };
   }, [file, toast]);
 
@@ -91,9 +95,11 @@ export function ClothingItemCard({ file }: ClothingItemCardProps) {
 
   return (
     <div className="aspect-square relative group overflow-hidden rounded-lg shadow-lg bg-white">
-      {processedImageUrl && (
+      {processedImageUrl ? (
         <Image src={processedImageUrl} alt={`Processed ${file.name}`} fill className="object-contain p-2" />
-      )}
+      ) : originalImageUrl ? (
+         <Image src={originalImageUrl} alt={`Original ${file.name}`} fill className="object-contain p-2" />
+      ) : null}
        <div className="absolute top-2 right-2 bg-primary/80 text-primary-foreground rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity">
         <Sparkles className="w-4 h-4" />
       </div>
