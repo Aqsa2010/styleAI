@@ -3,7 +3,7 @@
 
 import { useRef, useState, useTransition, useEffect } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Shirt, Footprints, Gem, PersonStanding, Briefcase, Snowflake, PartyPopper, Coffee, Feather, Wand2 } from "lucide-react";
+import { Shirt, Footprints, Gem, PersonStanding, Briefcase, Snowflake, PartyPopper, Coffee, Feather, Wand2, PlusCircle } from "lucide-react";
 import { ClothingItemCard } from "./clothing-item-card";
 import type { ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
