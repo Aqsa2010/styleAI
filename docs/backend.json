@@ -1,3 +1,4 @@
+
 {
   "entities": {
     "UserAccount": {
@@ -41,6 +42,70 @@
         "fullName",
         "profilePictureUrl",
         "dateJoined"
+      ]
+    },
+    "SavedLook": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "SavedLook",
+      "type": "object",
+      "description": "Represents a complete outfit recommendation saved by a user.",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "The ID of the user who saved the look."
+        },
+        "occasion": {
+          "type": "string",
+          "description": "The occasion for which the outfit was recommended."
+        },
+        "recommendationReasoning": {
+          "type": "string",
+          "description": "The AI's reasoning for the outfit selection."
+        },
+        "chosenItems": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "category": {
+                "type": "string"
+              },
+              "dataUri": {
+                "type": "string",
+                "format": "uri"
+              }
+            },
+            "required": ["category", "dataUri"]
+          },
+          "description": "The clothing items that make up the outfit."
+        },
+        "accessoriesSuggestion": {
+          "type": "string",
+          "description": "Suggestions for accessories."
+        },
+        "footwearSuggestion": {
+          "type": "string",
+          "description": "Suggestions for footwear."
+        },
+        "makeupSuggestion": {
+          "type": "string",
+          "description": "Suggestions for makeup."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The timestamp when the look was saved."
+        }
+      },
+      "required": [
+        "userId",
+        "occasion",
+        "recommendationReasoning",
+        "chosenItems",
+        "accessoriesSuggestion",
+        "footwearSuggestion",
+        "makeupSuggestion",
+        "createdAt"
       ]
     }
   },
@@ -87,8 +152,28 @@
             }
           ]
         }
+      },
+      {
+        "path": "/users/{userId}/savedLooks/{savedLookId}",
+        "definition": {
+          "entityName": "SavedLook",
+          "schema": {
+            "$ref": "#/backend/entities/SavedLook"
+          },
+          "description": "Stores outfit recommendations saved by the user.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "savedLookId",
+              "description": "The unique identifier for the saved look."
+            }
+          ]
+        }
       }
     ],
-    "reasoning": "This Firestore structure prioritizes authorization independence and QAPs (Rules are not Filters) to facilitate secure and scalable operations. It avoids hierarchical authorization dependencies by denormalizing data where necessary.\n\n*   **User Accounts:** User data is stored in `/users/{userId}`. This path-based ownership ensures that only the user can access their account data.\n\n*   **Wardrobe Items:** Wardrobe items are stored within each user's document, in a subcollection `/users/{userId}/wardrobeItems/{wardrobeItemId}`. This maintains clear ownership and avoids mixing data with different access requirements. The documents within the wardrobeItems collection can also include the denormalized `userId` as a field to ensure authorization independence.\n\nThis design allows us to create simple security rules based solely on `request.auth.uid` and the document path, ensuring that users can only access their own data. The structural segregation prevents the need for complex rule logic and enables efficient querying."
+    "reasoning": "This Firestore structure prioritizes authorization independence and QAPs (Rules are not Filters) to facilitate secure and scalable operations. It avoids hierarchical authorization dependencies by denormalizing data where necessary.\n\n*   **User Accounts:** User data is stored in `/users/{userId}`. This path-based ownership ensures that only the user can access their account data.\n\n*   **Wardrobe Items:** Wardrobe items are stored within each user's document, in a subcollection `/users/{userId}/wardrobeItems/{wardrobeItemId}`. This maintains clear ownership and avoids mixing data with different access requirements. The documents within the wardrobeItems collection can also include the denormalized `userId` as a field to ensure authorization independence.\n\n*   **Saved Looks:** Saved outfits are stored in a subcollection `/users/{userId}/savedLooks/{savedLookId}` to keep them organized under the user who saved them, ensuring clear ownership and simple security rules."
   }
 }

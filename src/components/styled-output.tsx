@@ -2,10 +2,15 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import type { OutfitRecommendationOutput } from "@/ai/schemas";
 import Image from "next/image";
-import { Gem, Footprints, Palette, Sparkles } from "lucide-react";
+import { Gem, Footprints, Palette, Sparkles, Heart, Edit, Share2 } from "lucide-react";
+import { useUser, useFirestore } from "@/firebase";
+import { addDocumentNonBlocking } from "@/firebase/non-blocking-updates";
+import { collection } from "firebase/firestore";
+import { useToast } from "@/hooks/use-toast";
+import { useRouter } from "next/navigation";
 
 interface StyledOutputProps {
   occasion: string;
@@ -24,11 +29,67 @@ const SuggestionCard = ({ icon, title, children }: { icon: React.ReactNode, titl
 );
 
 export function StyledOutput({ occasion, onTryAnother, result }: StyledOutputProps) {
+    const { user } = useUser();
+    const firestore = useFirestore();
+    const { toast } = useToast();
+    const router = useRouter();
+
+    const handleSaveLook = () => {
+        if (!user || !firestore) {
+            toast({
+                variant: "destructive",
+                title: "Error",
+                description: "You must be logged in to save a look.",
+            });
+            return;
+        }
+        const savedLook = {
+            ...result,
+            occasion,
+            createdAt: new Date().toISOString(),
+            userId: user.uid,
+        };
+        const savedLooksCollection = collection(firestore, `users/${user.uid}/savedLooks`);
+        addDocumentNonBlocking(savedLooksCollection, savedLook);
+        toast({
+            title: "Look Saved!",
+            description: "Your curated look has been saved to your profile.",
+        });
+    };
+
+    const handleImproveStyle = () => {
+        router.push('/home');
+    };
+
+    const handleShare = async () => {
+        if (navigator.share) {
+            try {
+                await navigator.share({
+                    title: `My StyleAI Look for: ${occasion}`,
+                    text: `Check out this outfit I styled with StyleAI for a ${occasion}! \n\nStylist notes: ${result.recommendationReasoning}`,
+                });
+            } catch (error) {
+                console.error("Error sharing:", error);
+                toast({
+                    variant: "destructive",
+                    title: "Sharing Failed",
+                    description: "Could not share the look at this time.",
+                });
+            }
+        } else {
+            toast({
+                variant: "destructive",
+                title: "Not Supported",
+                description: "Your browser does not support the Web Share API.",
+            });
+        }
+    };
+    
     return (
         <Card className="max-w-4xl mx-auto shadow-xl overflow-hidden">
             <CardHeader className="text-center bg-muted/80">
                 <p className="text-sm font-medium text-primary">YOUR AI-CURATED LOOK FOR</p>
-                <CardTitle className="text-3xl font-bold font-headline uppercase tracking-wider">{occasion}</CardTitle>
+                <div className="text-3xl font-bold font-headline uppercase tracking-wider">{occasion}</div>
             </CardHeader>
             <CardContent className="p-4 md:p-6">
                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
@@ -74,10 +135,10 @@ export function StyledOutput({ occasion, onTryAnother, result }: StyledOutputPro
                 </div>
             </CardContent>
             <div className="p-4 bg-muted/50 grid grid-cols-2 lg:grid-cols-4 gap-2">
-                <Button variant="outline">Save Look</Button>
+                <Button variant="outline" onClick={handleSaveLook}><Heart className="mr-2 h-4 w-4" />Save Look</Button>
                 <Button onClick={onTryAnother}>Try Another Occasion</Button>
-                <Button variant="outline">Improve Style</Button>
-                <Button variant="outline">Share</Button>
+                <Button variant="outline" onClick={handleImproveStyle}><Edit className="mr-2 h-4 w-4" />Improve Style</Button>
+                <Button variant="outline" onClick={handleShare}><Share2 className="mr-2 h-4 w-4" />Share</Button>
             </div>
         </Card>
     )
