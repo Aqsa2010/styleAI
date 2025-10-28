@@ -1,3 +1,22 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "setup-hero",
+      "description": "A stylish person posing confidently.",
+      "imageUrl": "https://images.unsplash.com/photo-1619785292559-a15caa28bde6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxmYXNoaW9uJTIwbW9kZWx8ZW58MHx8fHwxNzYxNTYyNzc5fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "fashion model"
+    },
+    {
+      "id": "full-body-placeholder",
+      "description": "Placeholder for full body photo upload.",
+      "imageUrl": "https://images.unsplash.com/photo-1473830394358-91588751b241?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxwZXJzb24lMjBzaWxob3VldHRlfGVufDB8fHx8MTc2MTUzOTA5N3ww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "person silhouette"
+    },
+    {
+      "id": "hand-placeholder",
+      "description": "Placeholder for hand photo upload.",
+      "imageUrl": "https://images.unsplash.com/photo-1660241657459-554031137e4f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxoYW5kcyUyMG1hbmljdXJlfGVufDB8fHx8MTc2MTYzNzYzN3ww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "hands manicure"
+    }
+  ]
 }
