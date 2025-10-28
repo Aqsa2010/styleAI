@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect } from 'react';
@@ -23,7 +24,7 @@ export default function LoginPage() {
   useEffect(() => {
     // If the user is already logged in, redirect them from the login page.
     if (!isUserLoading && user) {
-      router.replace('/'); // Redirect to the root, which will handle routing to /setup or /home
+      router.replace('/'); 
     }
   }, [user, isUserLoading, router]);
 

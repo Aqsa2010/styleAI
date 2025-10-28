@@ -14,12 +14,8 @@ export default function RootPage() {
 
   useEffect(() => {
     if (!isUserLoading) {
-      const hasSetupInfo = appState.fullBodyPhotoDataUri &&
-                             appState.handPhotoDataUri &&
-                             appState.occasion;
-
       if (user) {
-        if (hasSetupInfo) {
+        if (appState.fullBodyPhotoDataUri && appState.handPhotoDataUri) {
           router.replace('/home');
         } else {
           router.replace('/setup');

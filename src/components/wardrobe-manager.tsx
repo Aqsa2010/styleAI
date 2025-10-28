@@ -8,6 +8,7 @@ import { ClothingItemCard } from "./clothing-item-card";
 import type { ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "./ui/button";
+import { Input } from "./ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { handleVirtualStyling } from "@/app/actions";
 import type { ApplyVirtualStylingOutput } from "@/ai/ai-virtual-styling";
@@ -58,6 +59,7 @@ export function WardrobeManager() {
   const [isUploading, startUploading] = useTransition();
   const [isStyling, setIsStyling] = useState(false);
   const [styledResult, setStyledResult] = useState<ApplyVirtualStylingOutput | null>(null);
+  const [occasion, setOccasion] = useState("");
 
   const { appState, setAppState } = useAppState();
   const router = useRouter();
@@ -65,7 +67,7 @@ export function WardrobeManager() {
   const { toast } = useToast();
 
   useEffect(() => {
-    if (!appState.fullBodyPhotoDataUri || !appState.handPhotoDataUri || !appState.occasion) {
+    if (!appState.fullBodyPhotoDataUri || !appState.handPhotoDataUri) {
         // If setup info is missing, redirect to setup page
         router.replace('/setup');
     }
@@ -116,6 +118,14 @@ export function WardrobeManager() {
         router.push('/setup');
         return;
     }
+    if (!occasion) {
+        toast({
+            variant: "destructive",
+            title: "Occasion Missing",
+            description: "Please tell us the occasion before we get you ready.",
+        });
+        return;
+    }
 
     setIsStyling(true);
     setStyledResult(null);
@@ -124,17 +134,15 @@ export function WardrobeManager() {
         const result = await handleVirtualStyling({
             fullBodyPhotoDataUri: appState.fullBodyPhotoDataUri,
             handPhotoDataUri: appState.handPhotoDataUri,
-            occasion: appState.occasion,
+            occasion: occasion,
         });
 
         if (result.success && result.data) {
             setStyledResult(result.data);
-            // Clear photos from app state after use
-            setAppState({
-                fullBodyPhotoDataUri: null,
-                handPhotoDataUri: null,
-                occasion: ''
-            });
+            setAppState(prevState => ({
+                ...prevState,
+                occasion: occasion
+            }));
         } else {
             throw new Error(result.error || "Failed to generate style.");
         }
@@ -172,11 +180,11 @@ export function WardrobeManager() {
   if (styledResult) {
       return (
           <StyledOutput 
-              occasion={appState.occasion}
+              occasion={occasion}
               result={styledResult}
               onTryAnother={() => {
                 setStyledResult(null);
-                router.push('/setup');
+                setOccasion("");
               }}
           />
       );
@@ -221,8 +229,16 @@ export function WardrobeManager() {
           </TabsContent>
         ))}
       </Tabs>
-      <div className="flex justify-center pt-4">
-        <Button size="lg" onClick={handleGetReady} disabled={isUploading || isStyling}>
+      <div className="flex flex-col sm:flex-row justify-center items-center gap-4 pt-4">
+        <Input
+            type="text"
+            placeholder="What's the occasion?"
+            value={occasion}
+            onChange={(e) => setOccasion(e.target.value)}
+            className="text-center sm:text-left text-lg h-12 max-w-xs"
+            disabled={isUploading || isStyling}
+          />
+        <Button size="lg" onClick={handleGetReady} disabled={isUploading || isStyling || !occasion}>
             <Wand2 className="mr-2 h-5 w-5" />
             Get Ready with AI
         </Button>

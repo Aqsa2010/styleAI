@@ -18,7 +18,6 @@ export function SetupForm() {
   const [handFile, setHandFile] = useState<File | null>(null);
   const [fullBodyPreview, setFullBodyPreview] = useState<string | null>(null);
   const [handPreview, setHandPreview] = useState<string | null>(null);
-  const [occasion, setOccasion] = useState("");
   const [isNavigating, setIsNavigating] = useState(false);
   
   const router = useRouter();
@@ -62,11 +61,11 @@ export function SetupForm() {
   };
 
   const handleContinue = async () => {
-    if (!fullBodyFile || !handFile || !occasion) {
+    if (!fullBodyFile || !handFile) {
       toast({
         variant: "destructive",
         title: "Incomplete Information",
-        description: "Please upload both photos and provide an occasion.",
+        description: "Please upload both photos.",
       });
       return;
     }
@@ -77,11 +76,11 @@ export function SetupForm() {
       const fullBodyDataUri = await fileToDataUri(fullBodyFile);
       const handDataUri = await fileToDataUri(handFile);
       
-      setAppState({
+      setAppState(prevState => ({
+        ...prevState,
         fullBodyPhotoDataUri: fullBodyDataUri,
         handPhotoDataUri: handDataUri,
-        occasion: occasion,
-      });
+      }));
       
       router.push("/home");
 
@@ -134,16 +133,8 @@ export function SetupForm() {
           </CardContent>
         </Card>
       </div>
-      <div className="flex flex-col sm:flex-row gap-2">
-          <Input
-            type="text"
-            placeholder="e.g., Wedding, Interview, Date Night..."
-            value={occasion}
-            onChange={(e) => setOccasion(e.target.value)}
-            className="text-center sm:text-left text-lg h-12"
-            disabled={isNavigating}
-          />
-          <Button size="lg" onClick={handleContinue} disabled={isNavigating || !occasion || !fullBodyFile || !handFile} className="h-12 text-lg">
+      <div className="flex justify-center">
+          <Button size="lg" onClick={handleContinue} disabled={isNavigating || !fullBodyFile || !handFile} className="h-12 text-lg w-full sm:w-auto">
             <Wand2 className="mr-2 h-5 w-5" />
             {isNavigating ? "Proceeding..." : "Let's Get Ready"}
           </Button>

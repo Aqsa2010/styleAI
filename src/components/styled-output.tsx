@@ -39,7 +39,7 @@ export function StyledOutput({ occasion, onTryAnother, result }: StyledOutputPro
             </CardContent>
             <div className="p-4 bg-muted/50 grid grid-cols-2 lg:grid-cols-4 gap-2">
                 <Button variant="outline">Save Look</Button>
-                <Button onClick={onTryAnother}>Try Another Outfit</Button>
+                <Button onClick={onTryAnother}>Try Another Look</Button>
                 <Button variant="outline">Improve Style</Button>
                 <Button variant="outline">Share</Button>
             </div>
