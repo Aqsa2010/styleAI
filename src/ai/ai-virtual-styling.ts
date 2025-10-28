@@ -53,6 +53,7 @@ const applyVirtualStylingFlow = ai.defineFlow(
     outputSchema: ApplyVirtualStylingOutputSchema,
   },
   async input => {
+    // Step 1: Generate the styled image with makeup and accessories.
     const styleResponse = await ai.generate({
       prompt: [
         {media: {url: input.fullBodyPhotoDataUri}},
@@ -62,6 +63,7 @@ const applyVirtualStylingFlow = ai.defineFlow(
       ],
       model: 'googleai/gemini-2.5-flash-image-preview',
       config: {
+        // IMPORTANT: Both IMAGE and TEXT are needed for image editing with text prompts.
         responseModalities: ['IMAGE', 'TEXT'],
       },
     });
@@ -72,16 +74,19 @@ const applyVirtualStylingFlow = ai.defineFlow(
       throw new Error('Could not generate styled image.');
     }
 
+    // Step 2: Use the newly styled image to get a hairstyle suggestion.
     const hairstyleSuggestionPrompt = `Suggest a hairstyle based on the overall look in the image and user's preferences for the occasion: ${input.occasion}. Hairstyle Preferences: ${input.hairstylePreferences || 'none'}`;
     
     const hairstyleResponse = await ai.generate({
         prompt: [
+            // Use the image generated in the previous step
             {media: {url: styledPhotoDataUri}},
             {text: hairstyleSuggestionPrompt}
         ],
         model: 'googleai/gemini-2.5-flash',
     });
 
+    // Use the text output from the second model call.
     const suggestedHairstyle = hairstyleResponse.text ?? 'Elegant Updo';
 
     return {
