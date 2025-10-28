@@ -13,7 +13,6 @@ export default function RootPage() {
   useEffect(() => {
     if (!isUserLoading) {
       if (user) {
-        // Always go to setup page first after login
         router.replace('/setup');
       } else {
         router.replace('/login');
