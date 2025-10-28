@@ -62,7 +62,7 @@ const applyVirtualStylingFlow = ai.defineFlow(
       ],
       model: 'googleai/gemini-2.5-flash-image-preview',
       config: {
-        responseModalities: ['IMAGE'],
+        responseModalities: ['IMAGE', 'TEXT'],
       },
     });
 
