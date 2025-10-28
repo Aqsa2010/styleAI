@@ -175,7 +175,7 @@ export function WardrobeManager() {
         let errorMessage = "Could not generate your look. Please try again.";
         if (error instanceof Error) {
             if (error.message.includes("429")) { // Check for rate limit error
-                errorMessage = "You've made too many requests recently. Please wait a moment and try again.";
+                errorMessage = "You've made too many requests recently. The AI is taking a quick break. Please wait a moment and try again.";
             } else {
                 errorMessage = error.message;
             }

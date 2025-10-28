@@ -49,6 +49,46 @@ export async function recommendOutfit(input: OutfitRecommendationInput): Promise
 }
 
 
+const recommendationPrompt = ai.definePrompt({
+    name: 'outfitRecommendationPrompt',
+    input: { schema: OutfitRecommendationInputSchema },
+    output: {
+      schema: z.object({
+        recommendation: z.string().describe("Detailed reasoning for the chosen outfit, explaining how the items complement each other and suit the user and occasion. Be very specific about the clothes to use as this will be used for image generation."),
+        chosenItems: z.object({
+            top: z.string().optional().describe("The data URI of the chosen top."),
+            bottom: z.string().optional().describe("The data URI of the chosen bottom."),
+            dress: z.string().optional().describe("The data URI of the chosen dress."),
+            ethnicWear: z.string().optional().describe("The data URI of the chosen ethnic wear."),
+            footwear: z.string().optional().describe("The data URI of the chosen footwear."),
+            accessory: z.string().optional().describe("The data URI of the chosen accessory."),
+            hijab: z.string().optional().describe("The data URI of the chosen hijab."),
+        })
+      }),
+    },
+    prompt: `You are a personal stylist. Your task is to recommend the best outfit from the user's uploaded wardrobe for a specific occasion.
+Analyze the user's photo, their clothing items, and the occasion.
+
+- User Photo: {{media url=userPhoto}}
+- Occasion: {{{occasion}}}
+- User's Style Preferences: {{{userDescription}}}
+- Wardrobe Items:
+  - Tops: {{#each tops}}{{media url=this}}{{/each}}
+  - Bottoms: {{#each bottoms}}{{media url=this}}{{/each}}
+  - Dresses: {{#each dresses}}{{media url=this}}{{/each}}
+  - Ethnic Wear: {{#each ethnicWear}}{{media url=this}}{{/each}}
+  - Party Wear: {{#each partyWear}}{{media url=this}}{{/each}}
+  - Casual: {{#each casual}}{{media url=this}}{{/each}}
+  - Formal: {{#each formal}}{{media url=this}}{{/each}}
+  - Winter Wear: {{#each winter}}{{media url=this}}{{/each}}
+  - Footwear: {{#each footwear}}{{media url=this}}{{/each}}
+  - Accessories: {{#each accessories}}{{media url=this}}{{/each}}
+  - Hijabs: {{#each hijab}}{{media url=this}}{{/each}}
+
+Based on all this information, choose a combination of items (one top, one bottom OR one dress/ethnic wear, plus appropriate footwear and accessories) that would be the most stylish and suitable. Provide a detailed explanation for your choice, considering color coordination, style matching, and appropriateness for the occasion. Return the data URI of each chosen item in the 'chosenItems' object.`,
+  });
+  
+
 const recommendOutfitFlow = ai.defineFlow(
   {
     name: 'recommendOutfitFlow',
@@ -56,48 +96,38 @@ const recommendOutfitFlow = ai.defineFlow(
     outputSchema: OutfitRecommendationOutputSchema,
   },
   async (input) => {
-    // Step 1: Get a text-based recommendation for the best outfit combination.
-    const recommendationPrompt = `You are a personal stylist. Your task is to recommend the best outfit from the user's uploaded wardrobe for a specific occasion.
-Analyze the user's photo, their clothing items, and the occasion.
+    // Step 1: Get a text-based recommendation and the specific items to use.
+    const recommendationResponse = await recommendationPrompt(input);
+    const { recommendation, chosenItems } = recommendationResponse.output!;
 
-- User Photo: {{media url=userPhoto}}
-- Occasion: {{{occasion}}}
-- User's Style Preferences: {{{userDescription}}}
-- Wardrobe Items:
-  - Tops: {{#each tops}}{{{media url=this}}}{{/each}}
-  - Bottoms: {{#each bottoms}}{{{media url=this}}}{{/each}}
-  - Dresses: {{#each dresses}}{{{media url=this}}}{{/each}}
-  - Ethnic Wear: {{#each ethnicWear}}{{{media url=this}}}{{/each}}
-  - Party Wear: {{#each partyWear}}{{{media url=this}}}{{/each}}
-  - Casual: {{#each casual}}{{{media url=this}}}{{/each}}
-  - Formal: {{#each formal}}{{{media url=this}}}{{/each}}
-  - Winter Wear: {{#each winter}}{{{media url=this}}}{{/each}}
-  - Footwear: {{#each footwear}}{{{media url=this}}}{{/each}}
-  - Accessories: {{#each accessories}}{{{media url=this}}}{{/each}}
-  - Hijabs: {{#each hijab}}{{{media url=this}}}{{/each}}
+    if (!recommendation || !chosenItems) {
+        throw new Error('Could not get outfit recommendation from the model.');
+    }
 
-Based on all this information, describe in detail which combination of items (one top, one bottom OR one dress/ethnic wear, plus appropriate footwear and accessories) would be the most stylish and suitable. Provide a detailed explanation for your choice, considering color coordination, style matching, and appropriateness for the occasion. This description will be used to generate the final image. Be very specific about the clothes to use.`;
+    // Step 2: Build the prompt for the image generation model.
+    const imageGenPromptParts = [
+        {text: `Using the user's photo as a base, redraw the person to be wearing the outfit described below. Also, apply makeup that is suitable for the occasion '${input.occasion}'. The final image should show the same person from the original photo, but styled in the new outfit with makeup. Do not change the person's identity.`},
+        {text: `USER PHOTO TO EDIT:`},
+        {media: {url: input.userPhoto}},
+        {text: `STYLIST RECOMMENDATION: ${recommendation}`},
+        {text: `CLOTHING TO USE:`},
+    ];
 
-    const recommendationResponse = await ai.generate({
-      prompt: recommendationPrompt,
-      model: 'googleai/gemini-2.5-flash',
-      context: [input],
-    });
+    if (chosenItems.top) imageGenPromptParts.push({ media: { url: chosenItems.top } });
+    if (chosenItems.bottom) imageGenPromptParts.push({ media: { url: chosenItems.bottom } });
+    if (chosenItems.dress) imageGenPromptParts.push({ media: { url: chosenItems.dress } });
+    if (chosenItems.ethnicWear) imageGenPromptParts.push({ media: { url: chosenItems.ethnicWear } });
+    if (chosenItems.footwear) imageGenPromptParts.push({ media: { url: chosenItems.footwear } });
+    if (chosenItems.accessory) imageGenPromptParts.push({ media: { url: chosenItems.accessory } });
+    if (chosenItems.hijab) imageGenPromptParts.push({ media: { url: chosenItems.hijab } });
 
-    const recommendationText = recommendationResponse.text;
-
-    // Step 2: Generate the styled image based on the text recommendation.
-    const imageGenPrompt = `Using the user's photo as a base, redraw the person to be wearing the outfit described below. Also, apply makeup that is suitable for the occasion.
-
-User's Photo: {{media url=userPhoto}}
-Recommended Outfit and Makeup for '{{{occasion}}}': ${recommendationText}
-
-The final image should show the same person from the original photo, but styled in the new outfit with makeup. Do not change the person's identity.`;
-
+    // Step 3: Generate the styled image.
     const imageGenResponse = await ai.generate({
-      prompt: imageGenPrompt,
+      prompt: imageGenPromptParts,
       model: 'googleai/gemini-2.5-flash-image-preview',
-      context: [input],
+      config: {
+        responseModalities: ['IMAGE'],
+      },
     });
 
     const styledPhotoDataUri = imageGenResponse.output?.media?.url;
@@ -107,7 +137,7 @@ The final image should show the same person from the original photo, but styled 
     }
 
     return {
-      recommendation: recommendationText,
+      recommendation: recommendation,
       styledPhotoDataUri: styledPhotoDataUri,
     };
   }
