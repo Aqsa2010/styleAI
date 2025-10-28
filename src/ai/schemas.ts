@@ -14,14 +14,14 @@ export const OutfitRecommendationInputSchema = z.object({
 export type OutfitRecommendationInput = z.infer<typeof OutfitRecommendationInputSchema>;
 
 
-// Defines the output of the outfit recommendation AI
+// Defines the final output that the server action returns to the client
 export const OutfitRecommendationOutputSchema = z.object({
     recommendationReasoning: z
         .string()
         .describe('Detailed reasoning for the chosen outfit, explaining how the items complement each other and suit the user and occasion.'),
     chosenItems: z.array(z.object({
         category: z.string(),
-        dataUri: z.string(),
+        dataUri: z.string().describe("The exact data URI of the chosen clothing item from the wardrobe."),
     })).describe("The specific clothing items selected from the wardrobe to form the outfit."),
     accessoriesSuggestion: z.string().describe("Text-based suggestion for accessories that would match the outfit."),
     footwearSuggestion: z.string().describe("Text-based suggestion for footwear that would complete the look."),
