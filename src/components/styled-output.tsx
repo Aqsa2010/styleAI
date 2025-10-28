@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import type { OutfitRecommendationOutput } from "@/ai/ai-occasion-based-outfit-recommendation";
 import Image from "next/image";
-import { Gem, Footprints, Lipstick, Sparkles } from "lucide-react";
+import { Gem, Footprints, Palette, Sparkles } from "lucide-react";
 
 interface StyledOutputProps {
   occasion: string;
@@ -67,7 +67,7 @@ export function StyledOutput({ occasion, onTryAnother, result }: StyledOutputPro
                         <SuggestionCard icon={<Footprints className="w-5 h-5 text-primary" />} title="Footwear">
                             {result.footwearSuggestion}
                         </SuggestionCard>
-                        <SuggestionCard icon={<Lipstick className="w-5 h-5 text-primary" />} title="Makeup">
+                        <SuggestionCard icon={<Palette className="w-5 h-5 text-primary" />} title="Makeup">
                             {result.makeupSuggestion}
                         </SuggestionCard>
                     </div>
