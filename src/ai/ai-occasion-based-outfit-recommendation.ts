@@ -63,12 +63,14 @@ Analyze the user's photo to understand their body type and skin tone. Consider t
 - **Occasion**: {{{occasion}}}
 - **User's Stated Style**: {{{userDescription}}}
 
-Here is the user's entire wardrobe, categorized. You MUST choose items from the IDs listed under each category. Do not invent items or IDs.
+Here is the user's entire wardrobe, categorized. You MUST choose items by using the exact 'Available Item ID' provided. Do not invent items or IDs.
 {{#each wardrobeByCategory}}
-- **Category: {{@key}}**
+---
+**Category: {{@key}}**
   {{#each this}}
   - Available Item ID: {{id}}
   {{/each}}
+---
 {{/each}}
 
 
@@ -80,7 +82,7 @@ Here is the user's entire wardrobe, categorized. You MUST choose items from the 
 4.  **Suggest Footwear**: Recommend a type of footwear (e.g., "black ankle boots," "strappy sandals").
 5.  **Suggest Makeup**: Describe a makeup look that would be appropriate for the occasion and the outfit (e.g., "a natural look with a bold red lip," "smoky eyes and nude lipstick").
 
-Return your response in the specified JSON format. It is CRITICAL that you return the EXACT ID of the clothing items you chose in the 'chosenItems' array.`;
+Return your response in the specified JSON format. It is CRITICAL that the 'id' field in the 'chosenItems' array contains the EXACT 'Available Item ID' from the wardrobe list provided above.`;
 
     const llmResponse = await ai.generate({
       prompt,
