@@ -52,11 +52,11 @@ const applyVirtualStylingFlow = ai.defineFlow(
     inputSchema: ApplyVirtualStylingInputSchema,
     outputSchema: ApplyVirtualStylingOutputSchema,
   },
-  async input => {
+  async (input) => {
     // Step 1: Generate the styled image with makeup and accessories.
     const styleResponse = await ai.generate({
       prompt: [
-        {media: {url: input.fullBodyPhotoDataUri}},
+        { media: { url: input.fullBodyPhotoDataUri } },
         {
           text: `Apply virtual makeup to the face based on the occasion: ${input.occasion}, and the following preferences: ${input.makeupPreferences || 'natural look'}. Also, add appropriate accessories. Make sure to keep the original person and clothing, but enhance them with makeup and accessories.`,
         },
@@ -80,8 +80,8 @@ const applyVirtualStylingFlow = ai.defineFlow(
     const hairstyleResponse = await ai.generate({
         prompt: [
             // Use the image generated in the previous step
-            {media: {url: styledPhotoDataUri}},
-            {text: hairstyleSuggestionPrompt}
+            { media: { url: styledPhotoDataUri } },
+            { text: hairstyleSuggestionPrompt }
         ],
         model: 'googleai/gemini-2.5-flash',
     });
