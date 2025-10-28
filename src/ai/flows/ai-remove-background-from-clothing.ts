@@ -30,13 +30,6 @@ export async function removeBackgroundFromClothing(input: RemoveBackgroundFromCl
   return removeBackgroundFromClothingFlow(input);
 }
 
-const prompt = ai.definePrompt({
-  name: 'removeBackgroundFromClothingPrompt',
-  input: {schema: RemoveBackgroundFromClothingInputSchema},
-  output: {schema: RemoveBackgroundFromClothingOutputSchema},
-  prompt: `Remove the background from this image of a clothing item: {{media url=clothingPhotoDataUri}}.\n\nReturn the image with the background removed as a data URI in the clothingPhotoWithoutBackgroundDataUri field.`,
-});
-
 const removeBackgroundFromClothingFlow = ai.defineFlow(
   {
     name: 'removeBackgroundFromClothingFlow',
@@ -44,7 +37,19 @@ const removeBackgroundFromClothingFlow = ai.defineFlow(
     outputSchema: RemoveBackgroundFromClothingOutputSchema,
   },
   async input => {
-    const {output} = await prompt(input);
-    return output!;
+    const response = await ai.generate({
+        prompt: [
+            {media: {url: input.clothingPhotoDataUri}},
+            {text: `Remove the background from this image of a clothing item. The output should be the clothing item on a transparent background.`},
+        ],
+        model: 'googleai/gemini-2.5-flash-image-preview',
+        config: {
+            responseModalities: ['IMAGE'],
+        },
+    });
+    
+    const clothingPhotoWithoutBackgroundDataUri = response.output?.media?.url ?? '';
+
+    return { clothingPhotoWithoutBackgroundDataUri };
   }
 );
