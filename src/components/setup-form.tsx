@@ -30,11 +30,11 @@ export function SetupForm() {
   ) => {
     const file = e.target.files?.[0];
     if (file) {
-      if (file.size > 4 * 1024 * 1024) { // 4MB limit
+      if (file.size > 1 * 1024 * 1024 * 1024) { // 1GB limit
         toast({
           variant: "destructive",
           title: "Image too large",
-          description: "Please upload an image smaller than 4MB.",
+          description: "Please upload an image smaller than 1GB.",
         });
         e.target.value = ''; // Clear the input
         return;
