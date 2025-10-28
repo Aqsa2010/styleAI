@@ -55,15 +55,6 @@ const recommendationPrompt = ai.definePrompt({
     output: {
       schema: z.object({
         recommendation: z.string().describe("Detailed reasoning for the chosen outfit, explaining how the items complement each other and suit the user and occasion. Be very specific about the clothes to use as this will be used for image generation."),
-        chosenItems: z.object({
-            top: z.string().optional().describe("The data URI of the chosen top."),
-            bottom: z.string().optional().describe("The data URI of the chosen bottom."),
-            dress: z.string().optional().describe("The data URI of the chosen dress."),
-            ethnicWear: z.string().optional().describe("The data URI of the chosen ethnic wear."),
-            footwear: z.string().optional().describe("The data URI of the chosen footwear."),
-            accessory: z.string().optional().describe("The data URI of the chosen accessory."),
-            hijab: z.string().optional().describe("The data URI of the chosen hijab."),
-        })
       }),
     },
     prompt: `You are a personal stylist. Your task is to recommend the best outfit from the user's uploaded wardrobe for a specific occasion.
@@ -85,7 +76,7 @@ Analyze the user's photo, their clothing items, and the occasion.
   - Accessories: {{#each accessories}}{{media url=this}}{{/each}}
   - Hijabs: {{#each hijab}}{{media url=this}}{{/each}}
 
-Based on all this information, choose a combination of items (one top, one bottom OR one dress/ethnic wear, plus appropriate footwear and accessories) that would be the most stylish and suitable. Provide a detailed explanation for your choice, considering color coordination, style matching, and appropriateness for the occasion. Return the data URI of each chosen item in the 'chosenItems' object.`,
+Based on all this information, choose a combination of items (one top, one bottom OR one dress/ethnic wear, plus appropriate footwear and accessories) that would be the most stylish and suitable. Provide a detailed explanation for your choice, considering color coordination, style matching, and appropriateness for the occasion.`,
   });
   
 
@@ -96,30 +87,21 @@ const recommendOutfitFlow = ai.defineFlow(
     outputSchema: OutfitRecommendationOutputSchema,
   },
   async (input) => {
-    // Step 1: Get a text-based recommendation and the specific items to use.
+    // Step 1: Get a text-based recommendation for the outfit.
     const recommendationResponse = await recommendationPrompt(input);
-    const { recommendation, chosenItems } = recommendationResponse.output!;
+    const { recommendation } = recommendationResponse.output!;
 
-    if (!recommendation || !chosenItems) {
+    if (!recommendation) {
         throw new Error('Could not get outfit recommendation from the model.');
     }
 
     // Step 2: Build the prompt for the image generation model.
     const imageGenPromptParts = [
-        {text: `Using the user's photo as a base, redraw the person to be wearing the outfit described below. Also, apply makeup that is suitable for the occasion '${input.occasion}'. The final image should show the same person from the original photo, but styled in the new outfit with makeup. Do not change the person's identity.`},
+        {text: `Using the user's photo as a base, redraw the person to be wearing the outfit described in the following recommendation. Also, apply makeup that is suitable for the occasion '${input.occasion}'. The final image should show the same person from the original photo, but styled in the new outfit with makeup. Do not change the person's identity or background.`},
         {text: `USER PHOTO TO EDIT:`},
         {media: {url: input.userPhoto}},
         {text: `STYLIST RECOMMENDATION: ${recommendation}`},
-        {text: `CLOTHING TO USE:`},
     ];
-
-    if (chosenItems.top) imageGenPromptParts.push({ media: { url: chosenItems.top } });
-    if (chosenItems.bottom) imageGenPromptParts.push({ media: { url: chosenItems.bottom } });
-    if (chosenItems.dress) imageGenPromptParts.push({ media: { url: chosenItems.dress } });
-    if (chosenItems.ethnicWear) imageGenPromptParts.push({ media: { url: chosenItems.ethnicWear } });
-    if (chosenItems.footwear) imageGenPromptParts.push({ media: { url: chosenItems.footwear } });
-    if (chosenItems.accessory) imageGenPromptParts.push({ media: { url: chosenItems.accessory } });
-    if (chosenItems.hijab) imageGenPromptParts.push({ media: { url: chosenItems.hijab } });
 
     // Step 3: Generate the styled image.
     const imageGenResponse = await ai.generate({
