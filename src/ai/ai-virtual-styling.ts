@@ -1,7 +1,7 @@
 
 'use server';
 /**
- * @fileOverview Applies virtual makeup, accessories, and nail polish to user's photos and suggests hairstyles, so users can visualize the complete look and get ready faster.
+ * @fileOverview Applies virtual makeup, accessories, and clothing to user's photos and suggests hairstyles, so users can visualize the complete look and get ready faster.
  *
  * - applyVirtualStyling - A function that handles the virtual styling process.
  * - ApplyVirtualStylingInput - The input type for the applyVirtualStyling function.
@@ -27,6 +27,7 @@ const ApplyVirtualStylingInputSchema = z.object({
   accessoriesPreferences: z.string().optional().describe('The user\'s accessories preferences.'),
   nailPolishPreferences: z.string().optional().describe('The user\'s nail polish color preferences.'),
   hairstylePreferences: z.string().optional().describe('The user\'s hairstyle preferences.'),
+  clothingPreferences: z.string().optional().describe('The user\'s clothing preferences.'),
 });
 
 export type ApplyVirtualStylingInput = z.infer<typeof ApplyVirtualStylingInputSchema>;
@@ -53,15 +54,22 @@ const applyVirtualStylingFlow = ai.defineFlow(
     outputSchema: ApplyVirtualStylingOutputSchema,
   },
   async (input) => {
-    // Step 1: Generate the styled image with makeup and accessories.
+    // Step 1: Generate the styled image with makeup, accessories, and clothes.
+    const stylePrompt = `Redraw the person in this image with a complete outfit suitable for the occasion: "${input.occasion}".
+- Apply virtual makeup based on these preferences: ${input.makeupPreferences || 'a natural look'}.
+- Add accessories according to these preferences: ${input.accessoriesPreferences || 'minimal and elegant'}.
+- Dress the person in an outfit matching these preferences: ${input.clothingPreferences || 'a stylish and appropriate outfit for the occasion'}.
+- The person in the image should be the same, but with new clothes, makeup, and accessories.`;
+
     const styleResponse = await ai.generate({
       prompt: [
         { media: { url: input.fullBodyPhotoDataUri } },
-        {
-          text: `Apply virtual makeup to the face based on the occasion: ${input.occasion}, and the following preferences: ${input.makeupPreferences || 'natural look'}. Also, add appropriate accessories. Make sure to keep the original person and clothing, but enhance them with makeup and accessories.`,
-        },
+        { text: stylePrompt },
       ],
       model: 'googleai/gemini-2.5-flash-image-preview',
+      config: {
+        responseModalities: ['IMAGE', 'TEXT'],
+      },
     });
 
     const styledPhotoDataUri = styleResponse.output?.media?.url;
@@ -71,19 +79,17 @@ const applyVirtualStylingFlow = ai.defineFlow(
     }
 
     // Step 2: Use the newly styled image to get a hairstyle suggestion.
-    const hairstyleSuggestionPrompt = `Suggest a hairstyle based on the overall look in the image and user's preferences for the occasion: ${input.occasion}. Hairstyle Preferences: ${input.hairstylePreferences || 'none'}`;
+    const hairstyleSuggestionPrompt = `Based on the person's face shape, outfit, and the occasion "${input.occasion}", suggest a suitable hairstyle. Hairstyle Preferences: ${input.hairstylePreferences || 'no preference'}.`;
     
     const hairstyleResponse = await ai.generate({
         prompt: [
-            // Use the image generated in the previous step
             { media: { url: styledPhotoDataUri } },
             { text: hairstyleSuggestionPrompt }
         ],
         model: 'googleai/gemini-2.5-flash',
     });
 
-    // Use the text output from the second model call.
-    const suggestedHairstyle = hairstyleResponse.text ?? 'Elegant Updo';
+    const suggestedHairstyle = hairstyleResponse.text ?? 'An elegant updo would complement this look.';
 
     return {
       styledPhotoDataUri,

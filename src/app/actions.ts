@@ -1,3 +1,4 @@
+
 "use server";
 
 import { removeBackgroundFromClothing } from "@/ai/flows/ai-remove-background-from-clothing";
@@ -19,6 +20,6 @@ export async function handleVirtualStyling(input: ApplyVirtualStylingInput) {
         return { success: true, data: result };
     } catch (error) {
         console.error("Virtual styling failed:", error);
-        return { success: false, error: "Failed to apply virtual styling." };
+        return { success: false, error: (error instanceof Error) ? error.message : "Failed to apply virtual styling." };
     }
 }

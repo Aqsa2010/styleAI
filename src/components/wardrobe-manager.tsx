@@ -16,6 +16,7 @@ import { StyledOutput } from "./styled-output";
 import { Loader2 } from "lucide-react";
 import { useAppState } from "@/context/AppStateContext";
 import { useRouter } from "next/navigation";
+import { Textarea } from "./ui/textarea";
 
 type ClothingItem = {
   id: string;
@@ -60,6 +61,7 @@ export function WardrobeManager() {
   const [isStyling, setIsStyling] = useState(false);
   const [styledResult, setStyledResult] = useState<ApplyVirtualStylingOutput | null>(null);
   const [occasion, setOccasion] = useState("");
+  const [clothingPreferences, setClothingPreferences] = useState("");
 
   const { appState, setAppState } = useAppState();
   const router = useRouter();
@@ -135,6 +137,7 @@ export function WardrobeManager() {
             fullBodyPhotoDataUri: appState.fullBodyPhotoDataUri,
             handPhotoDataUri: appState.handPhotoDataUri,
             occasion: occasion,
+            clothingPreferences: clothingPreferences,
         });
 
         if (result.success && result.data) {
@@ -185,6 +188,7 @@ export function WardrobeManager() {
               onTryAnother={() => {
                 setStyledResult(null);
                 setOccasion("");
+                setClothingPreferences("");
               }}
           />
       );
@@ -236,6 +240,13 @@ export function WardrobeManager() {
             value={occasion}
             onChange={(e) => setOccasion(e.target.value)}
             className="text-center sm:text-left text-lg h-12 max-w-xs"
+            disabled={isUploading || isStyling}
+          />
+        <Textarea
+            placeholder="Any clothing preferences? (e.g., 'a blue dress', 'casual jeans and t-shirt')"
+            value={clothingPreferences}
+            onChange={(e) => setClothingPreferences(e.target.value)}
+            className="text-center sm:text-left text-base max-w-xs"
             disabled={isUploading || isStyling}
           />
         <Button size="lg" onClick={handleGetReady} disabled={isUploading || isStyling || !occasion}>
