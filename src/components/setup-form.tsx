@@ -61,9 +61,9 @@ export function SetupForm() {
       const fullBodyDataUri = await fileToDataUri(fullBodyFile);
       const handDataUri = await fileToDataUri(handFile);
       
-      // Store in localStorage to be accessed on the home page
-      localStorage.setItem("fullBodyPhotoDataUri", fullBodyDataUri);
-      localStorage.setItem("handPhotoDataUri", handDataUri);
+      // Store in sessionStorage to be accessed on the home page
+      sessionStorage.setItem("fullBodyPhotoDataUri", fullBodyDataUri);
+      sessionStorage.setItem("handPhotoDataUri", handDataUri);
       
       router.push("/home");
 

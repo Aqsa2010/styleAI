@@ -19,11 +19,15 @@ export function StyleGenerator() {
   const { toast } = useToast();
 
   useEffect(() => {
-    // Images are stored in localStorage on the setup page
-    const fullBody = localStorage.getItem("fullBodyPhotoDataUri");
-    const hand = localStorage.getItem("handPhotoDataUri");
+    // Images are stored in sessionStorage on the setup page
+    const fullBody = sessionStorage.getItem("fullBodyPhotoDataUri");
+    const hand = sessionStorage.getItem("handPhotoDataUri");
     setFullBodyPhoto(fullBody);
     setHandPhoto(hand);
+
+    // Clean up session storage after retrieving the data
+    if (fullBody) sessionStorage.removeItem("fullBodyPhotoDataUri");
+    if (hand) sessionStorage.removeItem("handPhotoDataUri");
   }, []);
   
   const handleGenerate = async () => {
