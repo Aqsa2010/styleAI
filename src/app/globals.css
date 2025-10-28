@@ -8,20 +8,20 @@ body {
 
 @layer base {
   :root {
-    --background: 345 100% 97%;
-    --foreground: 345 40% 10%;
+    --background: 345 100% 98%;
+    --foreground: 345 80% 40%;
     --card: 345 100% 97%;
-    --card-foreground: 345 40% 10%;
+    --card-foreground: 345 80% 30%;
     --popover: 345 100% 97%;
-    --popover-foreground: 345 40% 10%;
+    --popover-foreground: 345 80% 30%;
     --primary: 345 80% 60%;
-    --primary-foreground: 345 90% 10%;
+    --primary-foreground: 345 90% 98%;
     --secondary: 345 70% 90%;
-    --secondary-foreground: 345 90% 10%;
+    --secondary-foreground: 345 80% 30%;
     --muted: 345 60% 95%;
-    --muted-foreground: 345 20% 45%;
+    --muted-foreground: 345 30% 65%;
     --accent: 345 80% 80%;
-    --accent-foreground: 345 90% 10%;
+    --accent-foreground: 345 80% 20%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
     --border: 345 50% 90%;
@@ -44,11 +44,11 @@ body {
   }
   .dark {
     --background: 345 10% 10%;
-    --foreground: 345 10% 90%;
+    --foreground: 345 80% 80%;
     --card: 345 10% 10%;
-    --card-foreground: 345 10% 90%;
+    --card-foreground: 345 80% 85%;
     --popover: 345 10% 10%;
-    --popover-foreground: 345 10% 90%;
+    --popover-foreground: 345 80% 85%;
     --primary: 345 80% 60%;
     --primary-foreground: 345 90% 10%;
     --secondary: 345 70% 30%;
