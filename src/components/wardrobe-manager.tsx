@@ -76,7 +76,13 @@ export function WardrobeManager() {
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
         <TabsList className="grid w-full grid-cols-2 sm:grid-cols-3 md:grid-cols-6 lg:grid-cols-11">
           {categories.map((category) => (
-            <TabsTrigger key={category.name} value={category.name} className="flex flex-col sm:flex-row gap-2 relative">
+            <TabsTrigger 
+              key={category.name} 
+              value={category.name} 
+              className="flex flex-col sm:flex-row gap-2 relative"
+              onClick={handleUploadClick}
+              disabled={isPending}
+              >
               {category.icon}
               <span className="hidden sm:inline">{category.name}</span>
               {category.items.length > 0 && (
@@ -93,15 +99,11 @@ export function WardrobeManager() {
               {category.items.map((item) => (
                 <ClothingItemCard key={item.id} file={item.file} />
               ))}
-               <button
-                onClick={handleUploadClick}
-                disabled={isPending}
-                className="aspect-square border-2 border-dashed rounded-lg flex flex-col items-center justify-center text-muted-foreground hover:bg-accent/50 hover:border-accent transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
-                aria-label={`Add item to ${category.name}`}
-              >
-                <PlusCircle className="w-10 h-10 mb-2"/>
-                <span className="text-sm font-medium">Add Item</span>
-              </button>
+               {category.items.length === 0 && (
+                 <div className="aspect-square border-2 border-dashed rounded-lg flex flex-col items-center justify-center text-muted-foreground col-span-full">
+                    <p>Click the '{category.name}' tab again to add items.</p>
+                </div>
+               )}
             </div>
           </TabsContent>
         ))}
