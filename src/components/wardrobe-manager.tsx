@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useRef, useState, useTransition } from "react";
@@ -6,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Shirt, Footprints, Gem, PersonStanding, Briefcase, Snowflake, PartyPopper, Coffee, Feather, UploadCloud, PlusCircle } from "lucide-react";
 import { ClothingItemCard } from "./clothing-item-card";
 import type { ReactNode } from "react";
+import { Badge } from "@/components/ui/badge";
 
 type ClothingItem = {
   id: string;
@@ -76,9 +78,14 @@ export function WardrobeManager() {
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
         <TabsList className="grid w-full grid-cols-2 sm:grid-cols-3 md:grid-cols-6 lg:grid-cols-11">
           {categories.map((category) => (
-            <TabsTrigger key={category.name} value={category.name} className="flex flex-col sm:flex-row gap-2">
+            <TabsTrigger key={category.name} value={category.name} className="flex flex-col sm:flex-row gap-2 relative">
               {category.icon}
               <span className="hidden sm:inline">{category.name}</span>
+              {category.items.length > 0 && (
+                <Badge variant="secondary" className="absolute -top-2 -right-2 h-5 w-5 flex items-center justify-center p-0">
+                  {category.items.length}
+                </Badge>
+              )}
             </TabsTrigger>
           ))}
         </TabsList>
