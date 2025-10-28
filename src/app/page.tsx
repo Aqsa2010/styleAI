@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { useUser } from '@/firebase'; // Assuming useUser is exported from firebase hooks
+import { useUser } from '@/firebase';
 import { Loader2 } from 'lucide-react';
 
 export default function RootPage() {
@@ -12,7 +12,14 @@ export default function RootPage() {
   useEffect(() => {
     if (!isUserLoading) {
       if (user) {
-        router.replace('/setup');
+        // If user is logged in, check for setup data
+        const occasion = sessionStorage.getItem("occasion");
+        const fullBody = sessionStorage.getItem("fullBodyPhotoDataUri");
+        if(occasion && fullBody){
+          router.replace('/home');
+        } else {
+          router.replace('/setup');
+        }
       } else {
         router.replace('/login');
       }
