@@ -125,9 +125,6 @@ const recommendOutfitFlow = ai.defineFlow(
     const imageGenResponse = await ai.generate({
       prompt: imageGenPromptParts,
       model: 'googleai/gemini-2.5-flash-image-preview',
-      config: {
-        responseModalities: ['IMAGE'],
-      },
     });
 
     const styledPhotoDataUri = imageGenResponse.output?.media?.url;
