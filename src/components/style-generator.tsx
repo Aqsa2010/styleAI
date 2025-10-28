@@ -1,35 +1,71 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Wand2 } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { StyledOutput } from "./styled-output";
+import { handleVirtualStyling } from "@/app/actions";
+import { useToast } from "@/hooks/use-toast";
+import type { ApplyVirtualStylingOutput } from "@/ai/ai-virtual-styling";
 
 export function StyleGenerator() {
   const [occasion, setOccasion] = useState("");
   const [isGenerating, setIsGenerating] = useState(false);
-  const [showOutput, setShowOutput] = useState(false);
+  const [output, setOutput] = useState<ApplyVirtualStylingOutput | null>(null);
+  const [fullBodyPhoto, setFullBodyPhoto] = useState<string | null>(null);
+  const [handPhoto, setHandPhoto] = useState<string | null>(null);
+  const { toast } = useToast();
 
-  const handleGenerate = () => {
+  useEffect(() => {
+    // Images are stored in localStorage on the setup page
+    const fullBody = localStorage.getItem("fullBodyPhotoDataUri");
+    const hand = localStorage.getItem("handPhotoDataUri");
+    setFullBodyPhoto(fullBody);
+    setHandPhoto(hand);
+  }, []);
+  
+  const handleGenerate = async () => {
     if (!occasion) return;
+    if (!fullBodyPhoto || !handPhoto) {
+      toast({
+        variant: "destructive",
+        title: "Missing Photos",
+        description: "Please go back to the setup page and upload your photos.",
+      });
+      return;
+    }
+
     setIsGenerating(true);
-    setShowOutput(false);
-    // Simulate AI processing time
-    setTimeout(() => {
-      setIsGenerating(false);
-      setShowOutput(true);
-    }, 2000);
+    setOutput(null);
+
+    const result = await handleVirtualStyling({
+        fullBodyPhotoDataUri: fullBodyPhoto,
+        handPhotoDataUri: handPhoto,
+        occasion: occasion,
+    });
+
+    setIsGenerating(false);
+
+    if (result.success && result.data) {
+        setOutput(result.data);
+    } else {
+        toast({
+            variant: "destructive",
+            title: "Styling Failed",
+            description: result.error || "Could not generate style. Please try again.",
+        });
+    }
   };
   
   const handleTryAnother = () => {
-    setShowOutput(false);
+    setOutput(null);
     setOccasion("");
   }
 
-  if (showOutput) {
-    return <StyledOutput occasion={occasion} onTryAnother={handleTryAnother} />;
+  if (output) {
+    return <StyledOutput occasion={occasion} onTryAnother={handleTryAnother} result={output} />;
   }
 
   return (
