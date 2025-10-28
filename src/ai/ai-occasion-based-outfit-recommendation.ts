@@ -56,7 +56,7 @@ Return your response in the specified JSON format. It is CRITICAL that you retur
     const llmResponse = await ai.generate({
       prompt,
       model: 'googleai/gemini-2.5-flash',
-      input: input,
+      input,
       output: {
         schema: OutfitRecommendationOutputSchema,
       },
