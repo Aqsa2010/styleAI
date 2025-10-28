@@ -103,7 +103,7 @@ Return your response in the specified JSON format. It is CRITICAL that you retur
     const finalChosenItems = aiOutput.chosenItems.map(chosenItem => {
         const originalItem = wardrobeWithIds.find(item => item.id === chosenItem.id);
         if (!originalItem) {
-            // This should be less likely now with the improved prompt, but it's good to keep for robustness.
+            // This is the crucial validation step. If the AI returns an ID that doesn't exist, we throw an error.
             throw new Error(`AI recommended an item with ID '${chosenItem.id}' which does not exist in the wardrobe. The AI may have hallucinated an item.`);
         }
         return {
