@@ -3,8 +3,7 @@
 
 import { useRef, useState, useTransition } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Button } from "@/components/ui/button";
-import { Shirt, Footprints, Gem, PersonStanding, Briefcase, Snowflake, PartyPopper, Coffee, Feather, UploadCloud, PlusCircle } from "lucide-react";
+import { Shirt, Footprints, Gem, PersonStanding, Briefcase, Snowflake, PartyPopper, Coffee, Feather, PlusCircle } from "lucide-react";
 import { ClothingItemCard } from "./clothing-item-card";
 import type { ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
@@ -59,7 +58,6 @@ export function WardrobeManager() {
       );
     });
     
-    // Reset file input
     if(fileInputRef.current) {
         fileInputRef.current.value = "";
     }
@@ -91,7 +89,7 @@ export function WardrobeManager() {
         </TabsList>
         {categories.map((category) => (
           <TabsContent key={category.name} value={category.name}>
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 mt-4">
+            <div className="mt-4 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
               {category.items.map((item) => (
                 <ClothingItemCard key={item.id} file={item.file} />
               ))}
