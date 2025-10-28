@@ -29,6 +29,7 @@ const initialCategories: Category[] = [
   { name: "Winter", icon: <Snowflake />, items: [] },
   { name: "Footwear", icon: <Footprints />, items: [] },
   { name: "Accessories", icon: <Gem />, items: [] },
+  { name: "Hijab", icon: <div className="w-6 h-6 i-ph-dupatta-bold" />, items: [] },
 ];
 
 export function WardrobeManager() {
@@ -73,7 +74,7 @@ export function WardrobeManager() {
         <p className="text-muted-foreground">Upload your clothes and accessories to get started.</p>
       </div>
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="grid w-full grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-10">
+        <TabsList className="grid w-full grid-cols-2 sm:grid-cols-3 md:grid-cols-6 lg:grid-cols-11">
           {categories.map((category) => (
             <TabsTrigger key={category.name} value={category.name} className="flex flex-col sm:flex-row gap-2">
               {category.icon}

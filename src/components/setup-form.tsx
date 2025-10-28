@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { User, Hand, Wand2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -8,9 +9,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import { handleVirtualStyling } from "@/app/actions";
-import { StyledOutput } from "./styled-output";
-import type { ApplyVirtualStylingOutput } from "@/ai/ai-virtual-styling";
 
 export function SetupForm() {
   const [fullBodyFile, setFullBodyFile] = useState<File | null>(null);
@@ -18,9 +16,9 @@ export function SetupForm() {
   const [fullBodyPreview, setFullBodyPreview] = useState<string | null>(null);
   const [handPreview, setHandPreview] = useState<string | null>(null);
   const [occasion, setOccasion] = useState("");
-  const [isGenerating, setIsGenerating] = useState(false);
-  const [output, setOutput] = useState<ApplyVirtualStylingOutput | null>(null);
-
+  const [isNavigating, setIsNavigating] = useState(false);
+  
+  const router = useRouter();
   const { toast } = useToast();
 
   const handleFileChange = (
@@ -60,7 +58,7 @@ export function SetupForm() {
     });
   };
 
-  const handleGenerateStyle = async () => {
+  const handleContinue = async () => {
     if (!fullBodyFile || !handFile || !occasion) {
       toast({
         variant: "destructive",
@@ -70,46 +68,29 @@ export function SetupForm() {
       return;
     }
 
-    setIsGenerating(true);
-    setOutput(null);
+    setIsNavigating(true);
 
     try {
       const fullBodyDataUri = await fileToDataUri(fullBodyFile);
       const handDataUri = await fileToDataUri(handFile);
       
-      const result = await handleVirtualStyling({
-        fullBodyPhotoDataUri: fullBodyDataUri,
-        handPhotoDataUri: handDataUri,
-        occasion: occasion,
-      });
-
-      if (result.success && result.data) {
-        setOutput(result.data);
-      } else {
-        throw new Error(result.error || "AI styling failed.");
-      }
+      // Store in sessionStorage to be accessed on the home page
+      sessionStorage.setItem("fullBodyPhotoDataUri", fullBodyDataUri);
+      sessionStorage.setItem("handPhotoDataUri", handDataUri);
+      sessionStorage.setItem("occasion", occasion);
+      
+      router.push("/home");
 
     } catch (error) {
-      console.error("Error generating style:", error);
+      console.error("Error preparing for wardrobe selection:", error);
       toast({
         variant: "destructive",
         title: "Error",
-        description: error instanceof Error ? error.message : "Could not generate style. Please try again.",
+        description: "Could not proceed. Please try again.",
       });
-    } finally {
-      setIsGenerating(false);
+      setIsNavigating(false);
     }
   };
-  
-  const handleTryAnother = () => {
-    setOutput(null);
-    setOccasion("");
-  }
-  
-  if (output) {
-    return <StyledOutput occasion={occasion} onTryAnother={handleTryAnother} result={output} />;
-  }
-
 
   return (
     <div className="space-y-6 max-w-2xl mx-auto">
@@ -156,11 +137,11 @@ export function SetupForm() {
             value={occasion}
             onChange={(e) => setOccasion(e.target.value)}
             className="text-center sm:text-left text-lg h-12"
-            disabled={isGenerating}
+            disabled={isNavigating}
           />
-          <Button size="lg" onClick={handleGenerateStyle} disabled={isGenerating || !occasion || !fullBodyFile || !handFile} className="h-12 text-lg">
+          <Button size="lg" onClick={handleContinue} disabled={isNavigating || !occasion || !fullBodyFile || !handFile} className="h-12 text-lg">
             <Wand2 className="mr-2 h-5 w-5" />
-            {isGenerating ? "Styling you..." : "Get Ready with AI"}
+            {isNavigating ? "Proceeding..." : "Get Ready with AI"}
           </Button>
         </div>
     </div>
