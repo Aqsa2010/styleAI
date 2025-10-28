@@ -11,12 +11,12 @@ export default function SetupPage() {
       <Header />
       <main className="flex-grow container mx-auto px-4 py-8 md:py-12">
         <div className="grid md:grid-cols-1 gap-12 items-center">
-          <div className="space-y-6 text-center md:text-left">
+          <div className="space-y-6 text-center">
             <h1 className="text-4xl md:text-5xl font-bold tracking-tight font-headline">
               Your Closet + AI = Perfect Look
             </h1>
             <p className="text-lg text-muted-foreground">
-              Get ready in 5 minutes! Upload your photos to get started with your personal AI stylist.
+              Get ready in 5 minutes! Upload your photos and provide an occasion to get started with your personal AI stylist.
             </p>
             <SetupForm />
           </div>

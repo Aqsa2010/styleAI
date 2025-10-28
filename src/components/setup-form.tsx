@@ -2,21 +2,25 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
-import { User, Hand } from "lucide-react";
+import { User, Hand, Wand2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
-import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { useToast } from "@/hooks/use-toast";
+import { handleVirtualStyling } from "@/app/actions";
+import { StyledOutput } from "./styled-output";
+import type { ApplyVirtualStylingOutput } from "@/ai/ai-virtual-styling";
 
 export function SetupForm() {
   const [fullBodyFile, setFullBodyFile] = useState<File | null>(null);
   const [handFile, setHandFile] = useState<File | null>(null);
   const [fullBodyPreview, setFullBodyPreview] = useState<string | null>(null);
   const [handPreview, setHandPreview] = useState<string | null>(null);
-  const router = useRouter();
+  const [occasion, setOccasion] = useState("");
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [output, setOutput] = useState<ApplyVirtualStylingOutput | null>(null);
+
   const { toast } = useToast();
 
   const handleFileChange = (
@@ -26,6 +30,15 @@ export function SetupForm() {
   ) => {
     const file = e.target.files?.[0];
     if (file) {
+      if (file.size > 4 * 1024 * 1024) { // 4MB limit
+        toast({
+          variant: "destructive",
+          title: "Image too large",
+          description: "Please upload an image smaller than 4MB.",
+        });
+        e.target.value = ''; // Clear the input
+        return;
+      }
       fileSetter(file);
       const reader = new FileReader();
       reader.onloadend = () => {
@@ -47,41 +60,59 @@ export function SetupForm() {
     });
   };
 
-  const handleContinue = async () => {
-    if (!fullBodyFile || !handFile) {
+  const handleGenerateStyle = async () => {
+    if (!fullBodyFile || !handFile || !occasion) {
       toast({
         variant: "destructive",
-        title: "Incomplete Uploads",
-        description: "Please upload both a full body and a hand photo.",
+        title: "Incomplete Information",
+        description: "Please upload both photos and provide an occasion.",
       });
       return;
     }
+
+    setIsGenerating(true);
+    setOutput(null);
 
     try {
       const fullBodyDataUri = await fileToDataUri(fullBodyFile);
       const handDataUri = await fileToDataUri(handFile);
       
-      // Store in sessionStorage to be accessed on the home page
-      sessionStorage.setItem("fullBodyPhotoDataUri", fullBodyDataUri);
-      sessionStorage.setItem("handPhotoDataUri", handDataUri);
-      
-      router.push("/home");
+      const result = await handleVirtualStyling({
+        fullBodyPhotoDataUri: fullBodyDataUri,
+        handPhotoDataUri: handDataUri,
+        occasion: occasion,
+      });
+
+      if (result.success && result.data) {
+        setOutput(result.data);
+      } else {
+        throw new Error(result.error || "AI styling failed.");
+      }
 
     } catch (error) {
-      console.error("Error processing images for storage:", error);
+      console.error("Error generating style:", error);
       toast({
         variant: "destructive",
         title: "Error",
-        description: "Could not process images. Please try again.",
+        description: error instanceof Error ? error.message : "Could not generate style. Please try again.",
       });
+    } finally {
+      setIsGenerating(false);
     }
   };
+  
+  const handleTryAnother = () => {
+    setOutput(null);
+    setOccasion("");
+  }
+  
+  if (output) {
+    return <StyledOutput occasion={occasion} onTryAnother={handleTryAnother} result={output} />;
+  }
 
-  const fullBodyPlaceholder = PlaceHolderImages.find(p => p.id === 'full-body-placeholder');
-  const handPlaceholder = PlaceHolderImages.find(p => p.id === 'hand-placeholder');
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 max-w-2xl mx-auto">
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <Card className="shadow-lg">
           <CardContent className="p-4">
@@ -118,9 +149,20 @@ export function SetupForm() {
           </CardContent>
         </Card>
       </div>
-      <Button size="lg" className="w-full bg-accent hover:bg-accent/90 text-accent-foreground font-bold text-lg" onClick={handleContinue}>
-        Continue
-      </Button>
+      <div className="flex flex-col sm:flex-row gap-2">
+          <Input
+            type="text"
+            placeholder="e.g., Wedding, Interview, Date Night..."
+            value={occasion}
+            onChange={(e) => setOccasion(e.target.value)}
+            className="text-center sm:text-left text-lg h-12"
+            disabled={isGenerating}
+          />
+          <Button size="lg" onClick={handleGenerateStyle} disabled={isGenerating || !occasion || !fullBodyFile || !handFile} className="h-12 text-lg">
+            <Wand2 className="mr-2 h-5 w-5" />
+            {isGenerating ? "Styling you..." : "Get Ready with AI"}
+          </Button>
+        </div>
     </div>
   );
 }
