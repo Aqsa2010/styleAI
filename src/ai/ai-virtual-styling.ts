@@ -1,3 +1,4 @@
+
 'use server';
 /**
  * @fileOverview Applies virtual makeup, accessories, and nail polish to user's photos and suggests hairstyles, so users can visualize the complete look and get ready faster.
@@ -74,6 +75,11 @@ const applyVirtualStylingFlow = ai.defineFlow(
     ]);
     
     const styledPhotoDataUri = styleResponse.output?.media?.url ?? '';
+
+    if (!styledPhotoDataUri) {
+      throw new Error('Could not generate styled image.');
+    }
+
     const suggestedHairstyle = hairstyleResponse.text ?? 'Elegant Updo';
 
     return {
