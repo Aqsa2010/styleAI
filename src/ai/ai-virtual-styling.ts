@@ -60,11 +60,11 @@ const applyVirtualStylingFlow = ai.defineFlow(
         ai.generate({
             prompt: [
               {media: {url: input.fullBodyPhotoDataUri}},
-              {text: `Apply virtual makeup to the face based on the occasion: ${input.occasion}, and the following preferences: ${input.makeupPreferences || 'natural look'}. Also, add appropriate accessories.`},
+              {text: `Apply virtual makeup to the face based on the occasion: ${input.occasion}, and the following preferences: ${input.makeupPreferences || 'natural look'}. Also, add appropriate accessories. Make sure to keep the original person and clothing, but enhance them with makeup and accessories.`},
             ],
             model: 'googleai/gemini-2.5-flash-image-preview',
             config: {
-              responseModalities: ['TEXT', 'IMAGE'],
+              responseModalities: ['IMAGE'],
             },
         }),
         ai.generate({
