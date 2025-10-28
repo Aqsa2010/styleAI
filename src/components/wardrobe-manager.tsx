@@ -11,7 +11,7 @@ import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { handleVirtualStyling } from "@/app/actions";
-import type { OutfitRecommendationOutput } from "@/ai/ai-occasion-based-outfit-recommendation";
+import type { OutfitRecommendationOutput } from "@/ai/schemas";
 import { StyledOutput } from "./styled-output";
 import { Loader2 } from "lucide-react";
 import { useAppState } from "@/context/AppStateContext";

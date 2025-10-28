@@ -2,7 +2,8 @@
 "use server";
 
 import { removeBackgroundFromClothing } from "@/ai/flows/ai-remove-background-from-clothing";
-import { recommendOutfit, type OutfitRecommendationInput } from "@/ai/ai-occasion-based-outfit-recommendation";
+import { recommendOutfit } from "@/ai/ai-occasion-based-outfit-recommendation";
+import type { OutfitRecommendationInput } from "@/ai/schemas";
 
 export async function handleBackgroundRemoval(clothingPhotoDataUri: string) {
   try {
@@ -14,9 +15,8 @@ export async function handleBackgroundRemoval(clothingPhotoDataUri: string) {
   }
 }
 
-export async function handleVirtualStyling(input: any) { // Input type changed to any to accommodate new structure
+export async function handleVirtualStyling(input: OutfitRecommendationInput) {
     try {
-        // The input to recommendOutfit has changed, we are adapting the call here
         const result = await recommendOutfit(input);
         return { success: true, data: result };
     } catch (error) {

@@ -3,7 +3,7 @@
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import type { OutfitRecommendationOutput } from "@/ai/ai-occasion-based-outfit-recommendation";
+import type { OutfitRecommendationOutput } from "@/ai/schemas";
 import Image from "next/image";
 import { Gem, Footprints, Palette, Sparkles } from "lucide-react";
 
