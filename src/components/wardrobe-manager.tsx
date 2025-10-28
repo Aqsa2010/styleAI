@@ -154,7 +154,7 @@ export function WardrobeManager() {
         toast({
             variant: "destructive",
             title: "Styling Failed",
-            description: "Could not generate your look. Please try again.",
+            description: (error instanceof Error) ? error.message : "Could not generate your look. Please try again.",
         });
     } finally {
         setIsStyling(false);
