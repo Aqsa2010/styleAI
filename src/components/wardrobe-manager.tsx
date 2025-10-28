@@ -142,41 +142,36 @@ export function WardrobeManager() {
     setIsStyling(true);
     setStyledResult(null);
 
-    const getItemsForCategory = (name: string) => categories.find(c => c.name === name)?.items.map(i => i.dataUri) || [];
+    const allWardrobeItems = categories.flatMap(cat => 
+        cat.items.map(item => ({ category: cat.name, dataUri: item.dataUri }))
+    );
 
     try {
         const result = await handleVirtualStyling({
             userPhoto: appState.fullBodyPhotoDataUri,
             occasion: occasion,
             userDescription: userDescription,
-            tops: getItemsForCategory("Tops"),
-            bottoms: getItemsForCategory("Bottoms"),
-            dresses: getItemsForCategory("Dresses"),
-            ethnicWear: getItemsForCategory("Ethnic Wear"),
-            partyWear: getItemsForCategory("Party Wear"),
-            casual: getItemsForCategory("Casual"),
-            formal: getItemsForCategory("Formal"),
-            winter: getItemsForCategory("Winter"),
-            footwear: getItemsForCategory("Footwear"),
-            accessories: getItemsForCategory("Accessories"),
-            hijab: getItemsForCategory("Hijab"),
+            wardrobe: allWardrobeItems,
         });
 
         if (result.success && result.data) {
-            setStyledResult(result.data);
+            setStyledResult(result.data as OutfitRecommendationOutput);
             setAppState(prevState => ({
                 ...prevState,
                 occasion: occasion
             }));
         } else {
-            throw new Error(result.error || "Failed to generate style.");
+             throw new Error(result.error || "Failed to generate style.");
         }
     } catch (error) {
         let errorMessage = "Could not generate your look. Please try again.";
         if (error instanceof Error) {
             if (error.message.includes("429")) { // Check for rate limit error
                 errorMessage = "You've made too many requests recently. The AI is taking a quick break. Please wait a moment and try again.";
-            } else {
+            } else if (error.message.includes("valid outfit recommendation")) {
+                errorMessage = "The AI couldn't find a suitable outfit from your current wardrobe for this occasion. Try adding more items!"
+            }
+             else {
                 errorMessage = error.message;
             }
         }
@@ -203,8 +198,8 @@ export function WardrobeManager() {
     return (
         <div className="flex flex-col items-center justify-center text-center p-8 space-y-4">
             <Wand2 className="w-16 h-16 text-primary animate-pulse" />
-            <h2 className="text-2xl font-bold font-headline">Finding the perfect look...</h2>
-            <p className="text-muted-foreground">Our AI is mixing and matching your wardrobe and applying virtual makeup.</p>
+            <h2 className="text-2xl font-bold font-headline">Curating the perfect look...</h2>
+            <p className="text-muted-foreground">Our AI is mixing and matching items from your wardrobe.</p>
             <Loader2 className="h-8 w-8 animate-spin text-primary" />
         </div>
     );

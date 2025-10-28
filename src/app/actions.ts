@@ -14,8 +14,9 @@ export async function handleBackgroundRemoval(clothingPhotoDataUri: string) {
   }
 }
 
-export async function handleVirtualStyling(input: OutfitRecommendationInput) {
+export async function handleVirtualStyling(input: any) { // Input type changed to any to accommodate new structure
     try {
+        // The input to recommendOutfit has changed, we are adapting the call here
         const result = await recommendOutfit(input);
         return { success: true, data: result };
     } catch (error) {
