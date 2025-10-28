@@ -12,7 +12,7 @@ export default function RootPage() {
   useEffect(() => {
     if (!isUserLoading) {
       if (user) {
-        router.replace('/home');
+        router.replace('/setup');
       } else {
         router.replace('/login');
       }
