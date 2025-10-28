@@ -34,13 +34,13 @@ const recommendOutfitFlow = ai.defineFlow(
 
 Analyze the user's photo to understand their body type and skin tone. Consider the occasion they need an outfit for and their personal style preferences.
 
-- **User Photo for Analysis**: The user's photo is provided in the input. Use it to analyze their features.
+- **User Photo for Analysis**: A photo of the user is provided to analyze their features.
 - **Occasion**: {{{occasion}}}
 - **User's Stated Style**: {{{userDescription}}}
 
-Here is the user's entire wardrobe, categorized:
+Here is the user's entire wardrobe, categorized. Each item has a unique dataUri.
 {{#each wardrobe}}
-- **Item from {{category}}**: An image of this item is provided in the input.
+- **Item from {{category}}**: {{dataUri}}
 {{/each}}
 
 **Your Task:**
@@ -51,19 +51,12 @@ Here is the user's entire wardrobe, categorized:
 4.  **Suggest Footwear**: Recommend a type of footwear (e.g., "black ankle boots," "strappy sandals").
 5.  **Suggest Makeup**: Describe a makeup look that would be appropriate for the occasion and the outfit (e.g., "a natural look with a bold red lip," "smoky eyes and nude lipstick").
 
-Return your response in the specified JSON format. Ensure you return the data URIs of the *exact* clothing items you chose.`;
+Return your response in the specified JSON format. It is CRITICAL that you return the EXACT data URIs of the clothing items you chose in the 'chosenItems' array.`;
 
     const llmResponse = await ai.generate({
       prompt,
       model: 'googleai/gemini-2.5-flash',
-      input: {
-        ...input,
-        userPhoto: {url: input.userPhoto},
-        wardrobe: input.wardrobe.map(item => ({
-            category: item.category,
-            dataUri: {url: item.dataUri},
-        }))
-      },
+      input: input,
       output: {
         schema: OutfitRecommendationOutputSchema,
       },
